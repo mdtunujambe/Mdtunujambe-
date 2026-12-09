@@ -1,0 +1,200 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin MDTU NU Desa Jambe</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body{font-family:Arial,sans-serif;background:#f3f6f3;margin:0;padding:18px;color:#183b28}
+main{max-width:650px;margin:auto}
+section{background:white;padding:18px;margin:14px 0;border-radius:12px}
+input,button{box-sizing:border-box;width:100%;padding:12px;margin:7px 0;border:1px solid #ccc;border-radius:7px}
+button{background:#176b3a;color:white;border:0;font-weight:bold}
+img{max-width:100%;border-radius:8px}
+.foto{border:1px solid #ddd;padding:10px;margin:10px 0;border-radius:8px}
+.hapus{background:#b3261e}
+#panel{display:none}
+</style>
+</head>
+<body>
+<main>
+<h2>Panel Admin MDTU NU Desa Jambe</h2>
+
+<section id="login">
+<h3>Login Pengelola</h3>
+<input id="email" type="email" placeholder="Email admin">
+<input id="password" type="password" placeholder="Password Supabase">
+<button onclick="masuk()">Login</button>
+<p id="pesan"></p>
+</section>
+
+<div id="panel">
+<section>
+<h3>Profil Madrasah</h3>
+<input id="nama" placeholder="Nama madrasah">
+<input id="alamat" placeholder="Alamat">
+<input id="kepala" placeholder="Kepala madrasah">
+<input id="tahun" placeholder="Tahun berdiri">
+<input id="wa" placeholder="Nomor WhatsApp">
+<button onclick="simpanProfil()">Simpan Profil</button>
+</section>
+
+<section>
+<h3>Upload Foto Galeri</h3>
+<input id="judulFoto" placeholder="Judul foto">
+<input id="fileFoto" type="file" accept="image/*">
+<button onclick="uploadFoto()">Upload Foto</button>
+<p id="pesanFoto"></p>
+</section>
+
+<section>
+<h3>Kelola Galeri Foto</h3>
+<div id="daftarFoto">Memuat galeri...</div>
+</section>
+
+<button onclick="keluar()">Keluar dari Panel Admin</button>
+</div>
+</main>
+
+<script>
+const URL_SUPABASE = "https://hcjwtjugjgrycklzahdk.supabase.co";
+const KUNCI_PUBLIK = "sb_publishable_nBDI7A6jprkTgWsTtbMtOw_0Z_F1Uql";
+const EMAIL_ADMIN = "mdtunujambe@gmail.com";
+const db = supabase.createClient(URL_SUPABASE, KUNCI_PUBLIK);
+
+async function masuk(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ const p=document.getElementById("pesan");
+ p.textContent="Memeriksa login...";
+ const {data,error}=await db.auth.signInWithPassword({email,password});
+ if(error){p.textContent="Login gagal: "+error.message;return;}
+ if(data.user.email!==EMAIL_ADMIN){
+  await db.auth.signOut();
+  p.textContent="Akun ini bukan admin yang diizinkan.";
+  return;
+ }
+ tampilkanPanel();
+}
+
+function tampilkanPanel(){
+ document.getElementById("login").style.display="none";
+ document.getElementById("panel").style.display="block";
+ muatProfil();
+ muatGaleri();
+}
+
+async function simpanProfil(){
+ const {data:baris,error:cari}=await db.from("profil_madrasah")
+  .select("id").limit(1);
+ if(cari){alert(cari.message);return;}
+ const isi={
+  nama_madrasah:document.getElementById("nama").value,
+  alamat:document.getElementById("alamat").value,
+  kepala_madrasah:document.getElementById("kepala").value,
+  tahun_berdiri:document.getElementById("tahun").value,
+  whatsapp:document.getElementById("wa").value,
+  updated_at:new Date().toISOString()
+ };
+ let hasil;
+ if(baris && baris.length){
+  hasil=await db.from("profil_madrasah").update(isi).eq("id",baris[0].id);
+ }else{
+  hasil=await db.from("profil_madrasah").insert(isi);
+ }
+ if(hasil.error) alert("Gagal menyimpan: "+hasil.error.message);
+ else alert("Profil berhasil disimpan.");
+}
+
+async function muatProfil(){
+ const {data,error}=await db.from("profil_madrasah")
+  .select("*").limit(1).maybeSingle();
+ if(error){alert("Gagal memuat profil: "+error.message);return;}
+ if(!data)return;
+ document.getElementById("nama").value=data.nama_madrasah||"";
+ document.getElementById("alamat").value=data.alamat||"";
+ document.getElementById("kepala").value=data.kepala_madrasah||"";
+ document.getElementById("tahun").value=data.tahun_berdiri||"";
+ document.getElementById("wa").value=data.whatsapp||"";
+}
+
+async function uploadFoto(){
+ const file=document.getElementById("fileFoto").files[0];
+ const judul=document.getElementById("judulFoto").value.trim();
+ const pesan=document.getElementById("pesanFoto");
+ if(!file){pesan.textContent="Pilih foto dahulu.";return;}
+ if(!judul){pesan.textContent="Isi judul foto dahulu.";return;}
+ pesan.textContent="Mengunggah foto...";
+ const namaFile=Date.now()+"_"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+ const {error:uploadError}=await db.storage.from("galeri-madrasah")
+  .upload(namaFile,file);
+ if(uploadError){pesan.textContent="Upload gagal: "+uploadError.message;return;}
+ const {data:urlData}=db.storage.from("galeri-madrasah").getPublicUrl(namaFile);
+ const {error:dbError}=await db.from("galeri_madrasah")
+  .insert({judul:judul,url_foto:urlData.publicUrl});
+ if(dbError){
+  pesan.textContent="Foto tersimpan di Storage, tetapi gagal dicatat di galeri: "+dbError.message;
+  return;
+ }
+ pesan.textContent="Foto berhasil diunggah.";
+ document.getElementById("judulFoto").value="";
+ document.getElementById("fileFoto").value="";
+ muatGaleri();
+}
+
+async function muatGaleri(){
+ const wadah=document.getElementById("daftarFoto");
+ wadah.textContent="Memuat galeri...";
+ const {data,error}=await db.from("galeri_madrasah")
+  .select("*").order("created_at",{ascending:false});
+ if(error){wadah.textContent="Gagal memuat: "+error.message;return;}
+ wadah.innerHTML="";
+ if(!data.length){wadah.textContent="Belum ada foto.";return;}
+ data.forEach(f=>{
+  const item=document.createElement("div");
+  item.className="foto";
+  const gambar=document.createElement("img");
+  gambar.src=f.url_foto;
+  gambar.alt=f.judul||"Foto galeri";
+  const judul=document.createElement("p");
+  judul.textContent=f.judul||"Tanpa judul";
+  const tombol=document.createElement("button");
+  tombol.className="hapus";
+  tombol.textContent="Hapus Foto";
+  tombol.onclick=()=>hapusFoto(f.id,f.url_foto);
+  item.append(gambar,judul,tombol);
+  wadah.append(item);
+ });
+}
+
+async function hapusFoto(id,url){
+ if(!confirm("Yakin ingin menghapus foto ini?"))return;
+ const {error:dbError}=await db.from("galeri_madrasah").delete().eq("id",id);
+ if(dbError){alert("Gagal menghapus data: "+dbError.message);return;}
+ const penanda="/object/public/galeri-madrasah/";
+ const posisi=url.indexOf(penanda);
+ if(posisi>=0){
+  const path=decodeURIComponent(url.substring(posisi+penanda.length));
+  const {error}=await db.storage.from("galeri-madrasah").remove([path]);
+  if(error){alert("Data galeri dihapus, tetapi file foto gagal dihapus: "+error.message);}
+ }
+ muatGaleri();
+}
+
+async function keluar(){
+ await db.auth.signOut();
+ document.getElementById("panel").style.display="none";
+ document.getElementById("login").style.display="block";
+ document.getElementById("password").value="";
+}
+
+db.auth.getSession().then(({data})=>{
+ const user=data.session?.user;
+ if(user && user.email===EMAIL_ADMIN)tampilkanPanel();
+ else if(user)db.auth.signOut();
+});
+</script>
+</body>
+</html>
