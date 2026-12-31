@@ -10,12 +10,15 @@
 body{font-family:Arial,sans-serif;background:#f3f6f3;margin:0;padding:18px;color:#183b28}
 main{max-width:650px;margin:auto}
 section{background:white;padding:18px;margin:14px 0;border-radius:12px;box-shadow:0 2px 8px #0001}
-input,button{box-sizing:border-box;width:100%;padding:12px;margin:7px 0;border:1px solid #ccc;border-radius:7px}
-button{background:#176b3a;color:white;border:0;font-weight:bold}
+input,select,button{box-sizing:border-box;width:100%;padding:12px;margin:7px 0;border:1px solid #ccc;border-radius:7px}
+button{background:#176b3a;color:white;border:0;font-weight:bold;cursor:pointer}
 img{max-width:100%;border-radius:8px}
-.foto{border:1px solid #ddd;padding:10px;margin:10px 0;border-radius:8px}
+.foto,.siswa{border:1px solid #ddd;padding:10px;margin:10px 0;border-radius:8px;overflow-wrap:anywhere}
 .hapus{background:#b3261e}
+.edit{background:#2765a5}
+.batal{background:#666}
 #panel{display:none}
+h2,h3{color:#176b3a}
 </style>
 </head>
 <body>
@@ -32,6 +35,7 @@ img{max-width:100%;border-radius:8px}
 </section>
 
 <div id="panel">
+
 <section>
 <h3>Profil Madrasah</h3>
 <input id="nama" placeholder="Nama madrasah">
@@ -41,6 +45,36 @@ img{max-width:100%;border-radius:8px}
 <input id="wa" placeholder="Nomor WhatsApp">
 <button onclick="simpanProfil()">Simpan Profil</button>
 <p id="pesanProfil"></p>
+</section>
+
+<section>
+<h3>Data Siswa MDTU NU</h3>
+<p id="judulFormSiswa">Tambah Siswa Baru</p>
+<input id="nis" placeholder="NIS / Nomor Induk Siswa">
+<input id="namaSiswa" placeholder="Nama lengkap siswa">
+
+<select id="jk">
+<option value="">Pilih jenis kelamin</option>
+<option value="Laki-laki">Laki-laki</option>
+<option value="Perempuan">Perempuan</option>
+</select>
+
+<input id="tempatLahir" placeholder="Tempat lahir">
+<label for="tanggalLahir">Tanggal lahir</label>
+<input id="tanggalLahir" type="date">
+<input id="orangTua" placeholder="Nama orang tua / wali">
+<input id="alamatSiswa" placeholder="Alamat siswa">
+<input id="kelas" placeholder="Kelas">
+
+<button onclick="simpanSiswa()" id="tombolSimpanSiswa">Simpan Data Siswa</button>
+<button onclick="batalEdit()" id="tombolBatal" class="batal" style="display:none">Batal Edit</button>
+<p id="pesanSiswa"></p>
+</section>
+
+<section>
+<h3>Daftar Siswa</h3>
+<input id="cariSiswa" placeholder="Cari nama, NIS, atau kelas..." oninput="tampilkanSiswa()">
+<div id="daftarSiswa">Memuat data siswa...</div>
 </section>
 
 <section>
@@ -61,255 +95,3 @@ img{max-width:100%;border-radius:8px}
 </main>
 
 <script>
-const URL_SUPABASE = "https://kfsndmhnufsjjixbyaei.supabase.co";
-const KUNCI_PUBLIK = "sb_publishable_c9CcJHxDYCKEZ2FBMQN8_w_jDk1_yhB";
-const EMAIL_ADMIN = "mdtunujambe@gmail.com";
-
-const db = supabase.createClient(URL_SUPABASE,KUNCI_PUBLIK);
-let profilId = null;
-
-function pesan(teks){
- document.getElementById("pesan").textContent=teks;
-}
-
-async function lupaPassword(){
- const email=document.getElementById("email").value.trim();
-
- if(!email){
-  pesan("Masukkan email admin terlebih dahulu.");
-  return;
- }
-
- pesan("Mengirim email pemulihan...");
-
- const {error}=await db.auth.resetPasswordForEmail(email,{
-  redirectTo:"https://mdtunujambe.github.io/Mdtunujambe-/update-password.html"
- });
-
- if(error){
-  pesan("Gagal: "+error.message);
- }else{
-  pesan("Email pemulihan dikirim. Periksa Inbox dan Spam.");
- }
-}
-
-async function masuk(){
- const email=document.getElementById("email").value.trim().toLowerCase();
- const password=document.getElementById("password").value;
-
- if(!email||!password){
-  pesan("Masukkan email dan password.");
-  return;
- }
-
- pesan("Memeriksa login...");
-
- const {data,error}=await db.auth.signInWithPassword({
-  email:email,
-  password:password
- });
-
- if(error){
-  pesan("Login gagal: "+error.message);
-  return;
- }
-
- if(!data.user||data.user.email.toLowerCase()!==EMAIL_ADMIN){
-  await db.auth.signOut();
-  pesan("Email bukan email admin yang diizinkan.");
-  return;
- }
-
- await bukaPanel();
-}
-
-async function bukaPanel(){
- document.getElementById("login").style.display="none";
- document.getElementById("panel").style.display="block";
- await muatProfil();
- await muatGaleri();
-}
-
-async function cekSesi(){
- const {data,error}=await db.auth.getSession();
-
- if(error||!data.session)return;
-
- const user=data.session.user;
-
- if(user&&user.email&&user.email.toLowerCase()===EMAIL_ADMIN){
-  await bukaPanel();
- }else{
-  await db.auth.signOut();
- }
-}
-
-async function muatProfil(){
- const {data,error}=await db
-  .from("profil_madrasah")
-  .select("*")
-  .limit(1)
-  .maybeSingle();
-
- if(error){
-  document.getElementById("pesanProfil").textContent=
-   "Gagal memuat profil: "+error.message;
-  return;
- }
-
- if(!data)return;
-
- profilId=data.id;
- document.getElementById("nama").value=data.nama_madrasah||"";
- document.getElementById("alamat").value=data.alamat||"";
- document.getElementById("kepala").value=data.kepala_madrasah||"";
- document.getElementById("tahun").value=data.tahun_berdiri||"";
- document.getElementById("wa").value=data.whatsapp||"";
-}
-
-async function simpanProfil(){
- const isi={
-  nama_madrasah:document.getElementById("nama").value.trim(),
-  alamat:document.getElementById("alamat").value.trim(),
-  kepala_madrasah:document.getElementById("kepala").value.trim(),
-  tahun_berdiri:document.getElementById("tahun").value.trim(),
-  whatsapp:document.getElementById("wa").value.trim(),
-  updated_at:new Date().toISOString()
- };
-
- let hasil;
-
- if(profilId){
-  hasil=await db.from("profil_madrasah")
-   .update(isi).eq("id",profilId);
- }else{
-  hasil=await db.from("profil_madrasah")
-   .insert(isi).select("id").single();
-
-  if(!hasil.error)profilId=hasil.data.id;
- }
-
- document.getElementById("pesanProfil").textContent=
-  hasil.error?"Gagal: "+hasil.error.message:"Profil berhasil disimpan.";
-}
-
-async function uploadFoto(){
- const file=document.getElementById("fileFoto").files[0];
- const judul=document.getElementById("judulFoto").value.trim();
- const p=document.getElementById("pesanFoto");
-
- if(!file){
-  p.textContent="Pilih foto terlebih dahulu.";
-  return;
- }
-
- if(!judul){
-  p.textContent="Masukkan judul foto.";
-  return;
- }
-
- p.textContent="Mengunggah foto...";
-
- const namaFile=Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-
- const {error:uploadError}=await db.storage
-  .from("galeri-madrasah")
-  .upload(namaFile,file);
-
- if(uploadError){
-  p.textContent="Gagal upload: "+uploadError.message;
-  return;
- }
-
- const {data:urlData}=db.storage
-  .from("galeri-madrasah")
-  .getPublicUrl(namaFile);
-
- const {error:dbError}=await db
-  .from("galeri_madrasah")
-  .insert({
-   judul:judul,
-   url_foto:urlData.publicUrl
-  });
-
- if(dbError){
-  p.textContent="Gagal menyimpan data foto: "+dbError.message;
-  return;
- }
-
- p.textContent="Foto berhasil diunggah.";
- document.getElementById("judulFoto").value="";
- document.getElementById("fileFoto").value="";
- await muatGaleri();
-}
-
-async function muatGaleri(){
- const tempat=document.getElementById("daftarFoto");
- tempat.textContent="Memuat galeri...";
-
- const {data,error}=await db
-  .from("galeri_madrasah")
-  .select("*")
-  .order("created_at",{ascending:false});
-
- if(error){
-  tempat.textContent="Gagal memuat galeri: "+error.message;
-  return;
- }
-
- tempat.innerHTML="";
-
- if(!data||data.length===0){
-  tempat.textContent="Belum ada foto galeri.";
-  return;
- }
-
- data.forEach(f=>{
-  const div=document.createElement("div");
-  div.className="foto";
-
-  const img=document.createElement("img");
-  img.src=f.url_foto;
-  img.alt=f.judul||"Foto madrasah";
-
-  const judul=document.createElement("p");
-  judul.textContent=f.judul||"Tanpa judul";
-
-  const tombol=document.createElement("button");
-  tombol.className="hapus";
-  tombol.textContent="Hapus Data Foto";
-  tombol.onclick=()=>hapusFoto(f.id);
-
-  div.appendChild(img);
-  div.appendChild(judul);
-  div.appendChild(tombol);
-  tempat.appendChild(div);
- });
-}
-
-async function hapusFoto(id){
- if(!confirm("Yakin ingin menghapus data foto ini?"))return;
-
- const {error}=await db
-  .from("galeri_madrasah")
-  .delete()
-  .eq("id",id);
-
- if(error){
-  alert("Gagal menghapus: "+error.message);
-  return;
- }
-
- alert("Data foto berhasil dihapus.");
- await muatGaleri();
-}
-
-async function keluar(){
- await db.auth.signOut();
- location.reload();
-}
-
-cekSesi();
-</script>
-</body>
-</html>
