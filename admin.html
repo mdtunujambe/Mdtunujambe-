@@ -337,11 +337,14 @@ new QRCode(qr,{
 
 async function simpanSiswa(){
  const nama=document.getElementById("namaSiswa").value.trim();
+ const nis=document.getElementById("nis").value.trim();
+ const p=document.getElementById("pesanSiswa");
+
  if(!nama){
-  document.getElementById("pesanSiswa").textContent="Nama siswa wajib diisi.";
+  p.textContent="Nama siswa wajib diisi.";
   return;
  }
- const nis=document.getElementById("nis").value.trim();
+
  const isi={
   nis:nis||null,
   nama_lengkap:nama,
@@ -352,21 +355,50 @@ async function simpanSiswa(){
   alamat:document.getElementById("alamatSiswa").value.trim()||null,
   kelas:document.getElementById("kelas").value.trim()||null
  };
- const p=document.getElementById("pesanSiswa");
+
  p.textContent="Menyimpan data...";
+
+ const file=document.getElementById("fotoSiswa").files[0];
+
+ if(file){
+  const namaFile="siswa/"+Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+
+  const {error:uploadError}=await db.storage
+   .from("galeri-madrasah")
+   .upload(namaFile,file);
+
+  if(uploadError){
+   p.textContent="Gagal upload foto: "+uploadError.message;
+   return;
+  }
+
+  const {data:urlData}=db.storage
+   .from("galeri-madrasah")
+   .getPublicUrl(namaFile);
+
+  isi.foto_url=urlData.publicUrl;
+ }
+
  let hasil;
+
  if(siswaEditId){
   hasil=await db.from("siswa").update(isi).eq("id",siswaEditId);
  }else{
   hasil=await db.from("siswa").insert(isi);
  }
+
  if(hasil.error){
   p.textContent="Gagal menyimpan: "+hasil.error.message;
   return;
  }
- p.textContent=siswaEditId?"Data siswa berhasil diperbarui.":"Siswa berhasil ditambahkan.";
+
+ p.textContent=siswaEditId
+  ?"Data siswa berhasil diperbarui."
+  :"Siswa berhasil ditambahkan.";
+
  batalEdit();
  await muatSiswa();
+}
 }
 
 function editSiswa(id){
