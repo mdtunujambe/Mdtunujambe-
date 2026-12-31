@@ -169,7 +169,14 @@ async function bukaPanel(){
  await muatGaleri();
  await muatSiswa();
 }
-
+async function bukaPanel(){
+ document.getElementById("login").style.display="none";
+ document.getElementById("panel").style.display="block";
+ await muatProfil();
+ await muatGaleri();
+ await muatSiswa();
+ await muatGuru();
+}
 async function cekSesi(){
  const {data,error}=await db.auth.getSession();
  if(error||!data.session)return;
