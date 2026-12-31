@@ -76,7 +76,35 @@ h2,h3{color:#176b3a}
 <input id="cariSiswa" placeholder="Cari nama, NIS, atau kelas..." oninput="tampilkanSiswa()">
 <div id="daftarSiswa">Memuat data siswa...</div>
 </section>
+<section>
+<h3>Absensi Siswa MDTU NU</h3>
 
+<label>Pilih Siswa</label>
+<select id="pilihSiswa">
+<option value="">Pilih nama siswa</option>
+</select>
+
+<label>Tanggal Absensi</label>
+<input id="tanggalAbsensi" type="date">
+
+<label>Status Kehadiran</label>
+<select id="statusAbsensi">
+<option value="Hadir">Hadir</option>
+<option value="Izin">Izin</option>
+<option value="Sakit">Sakit</option>
+<option value="Alpa">Alpa</option>
+</select>
+
+<input id="keteranganAbsensi" placeholder="Keterangan (opsional)">
+
+<button onclick="simpanAbsensi()">Simpan Absensi</button>
+<p id="pesanAbsensi"></p>
+</section>
+
+<section>
+<h3>Daftar Absensi Siswa</h3>
+<div id="daftarAbsensi">Memuat absensi...</div>
+</section>
 <section>
 <h3>Upload Foto Galeri</h3>
 <input id="judulFoto" placeholder="Judul foto">
