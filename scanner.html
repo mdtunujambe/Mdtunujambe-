@@ -49,7 +49,7 @@ button{
 <h3>PEMINDAI QR CODE SISWA</h3>
 
 <div id="reader"></div>
-<p id="hasil">Halaman scanner siap. Memuat sistem...</p>
+<p id="hasil">Halaman scanner siap.</p>
 
 <button onclick="mulaiScan()">MULAI SCAN</button>
 <button onclick="berhentiScan()">BERHENTI</button>
@@ -76,24 +76,40 @@ function pesan(teks){
  document.getElementById("hasil").textContent=teks;
 }
 
+function tanggalHariIni(){
+ const bagian = new Intl.DateTimeFormat("en-CA",{
+  timeZone:"Asia/Jakarta",
+  year:"numeric",
+  month:"2-digit",
+  day:"2-digit"
+ }).formatToParts(new Date());
+
+ const ambil = jenis =>
+  bagian.find(x=>x.type===jenis).value;
+
+ return ambil("year")+"-"+ambil("month")+"-"+ambil("day");
+}
+
+function jamSekarang(){
+ return new Intl.DateTimeFormat("en-GB",{
+  timeZone:"Asia/Jakarta",
+  hour:"2-digit",
+  minute:"2-digit",
+  second:"2-digit",
+  hour12:false
+ }).format(new Date());
+}
 
 async function cekLogin(){
  try{
   pesan("Menghubungkan ke Supabase...");
 
-  const hasil = await Promise.race([
-   db.auth.getSession(),
-   new Promise((_,reject)=>
-    setTimeout(()=>reject(new Error("Koneksi terlalu lama. Periksa internet.")),10000)
-   )
-  ]);
-
-  const {data,error}=hasil;
+  const {data,error}=await db.auth.getSession();
 
   if(error) throw error;
 
   if(!data.session){
-   pesan("Silakan login admin terlebih dahulu.");
+   pesan("Silakan login admin terlebih dahulu melalui halaman admin.");
    return false;
   }
 
@@ -112,6 +128,37 @@ async function cekLogin(){
   return false;
  }
 }
+
+async function prosesQR(barcode){
+ if(sedangProses)return;
+
+ sedangProses=true;
+
+ try{
+  const cocok=barcode.match(/^MDTU-NU-(\d+)$/);
+
+  if(!cocok){
+   pesan("QR CODE TIDAK DIKENALI.\nGunakan QR Code siswa MDTU NU.");
+   return;
+  }
+
+  const idSiswa=Number(cocok[1]);
+
+  pesan("Memeriksa data siswa...");
+
+  const {data:siswa,error:siswaError}=await db
+   .from("siswa")
+   .select("id,nis,nama_lengkap")
+   .eq("id",idSiswa)
+   .maybeSingle();
+
+  if(siswaError) throw siswaError;
+
+  if(!siswa){
+   pesan("Data siswa tidak ditemukan.");
+   return;
+  }
+
   const tanggal=tanggalHariIni();
 
   const {data:ada,error:cekError}=await db
@@ -121,49 +168,47 @@ async function cekLogin(){
    .eq("tanggal",tanggal)
    .limit(1);
 
-  if(cekError){
-   pesan("Gagal memeriksa absensi: "+cekError.message);
-   return;
-  }
+  if(cekError) throw cekError;
 
   if(ada && ada.length>0){
    pesan(
-    "Siswa sudah absen hari ini.\n"+
-    "Nama: "+siswa.nama_lengkap
+    "SISWA SUDAH ABSEN HARI INI.\n\n"+
+    "Nama: "+siswa.nama_lengkap+
+    "\nNIS: "+(siswa.nis||"-")
    );
    return;
   }
+
+  const jam=jamSekarang();
 
   const {error:simpanError}=await db
    .from("absensi_siswa")
    .insert({
     siswa_id:siswa.id,
     tanggal:tanggal,
-    jam:jamSekarang(),
+    jam:jam,
     status:"Hadir",
     keterangan:"Absensi melalui QR Code"
    });
 
-  if(simpanError){
-   pesan("Gagal menyimpan absensi: "+simpanError.message);
-   return;
-  }
+  if(simpanError) throw simpanError;
 
   pesan(
    "ABSENSI BERHASIL!\n\n"+
    "Nama: "+siswa.nama_lengkap+
    "\nNIS: "+(siswa.nis||"-")+
    "\nTanggal: "+tanggal+
-   "\nJam: "+jamSekarang()+
+   "\nJam: "+jam+
    "\nStatus: HADIR"
   );
 
  }catch(error){
-  pesan("Terjadi kesalahan: "+error.message);
+  pesan("GAGAL ABSENSI: "+error.message);
  }finally{
   sedangProses=false;
  }
 }
+
 async function mulaiScan(){
  try{
   pesan("Memeriksa login admin...");
@@ -177,53 +222,7 @@ async function mulaiScan(){
   }
 
   if(!window.Html5Qrcode){
-   pesan("Library QR gagal dimuat. Periksa internet.");
-   return;
-  }
-
-  pesan("Meminta akses kamera...");
-
-  scanner=new Html5Qrcode("reader");
-
-  await scanner.start(
-   {facingMode:"environment"},
-   {fps:10,qrbox:{width:250,height:180}},
-   function(barcode){
-    prosesQR(barcode);
-   }
-  );
-
-  pesan("Kamera aktif. Arahkan ke QR Code siswa.");
-
- }catch(error){
-  pesan("KAMERA GAGAL: "+error);
-  scanner=null;
- }
-}
-
-async function berhentiScan(){
- try{
-  if(scanner){
-   await scanner.stop();
-   await scanner.clear();
-   scanner=null;
-  }
-  pesan("Pemindai dihentikan.");
- }catch(error){
-  pesan("Gagal menghentikan kamera: "+error);
- }
-}
-
-cekLogin();
-  if(!login)return;
-
-  if(scanner){
-   pesan("Pemindai sudah berjalan.");
-   return;
-  }
-
-  if(!window.Html5Qrcode){
-   pesan("Library pemindai QR gagal dimuat. Periksa koneksi internet.");
+   pesan("Library QR gagal dimuat. Periksa koneksi internet.");
    return;
   }
 
@@ -239,30 +238,33 @@ cekLogin();
    },
    function(barcode){
     prosesQR(barcode);
-   },
-   function(error){
-    // QR belum terbaca, lanjutkan pemindaian.
    }
   );
 
   pesan("Kamera aktif. Arahkan ke QR Code siswa.");
 
  }catch(error){
-  pesan("KAMERA GAGAL: "+error);
+  pesan("KAMERA GAGAL: "+error.message);
   scanner=null;
  }
-       }
- if(scanner){
-  await scanner.stop();
-  await scanner.clear();
-  scanner=null;
- }
- pesan("Pemindai dihentikan.");
 }
 
-cekLogin().catch(error=>{
- pesan("KESALAHAN: "+error.message);
-});
+async function berhentiScan(){
+ try{
+  if(scanner){
+   await scanner.stop();
+   await scanner.clear();
+   scanner=null;
+  }
+
+  pesan("Pemindai dihentikan.");
+
+ }catch(error){
+  pesan("Gagal menghentikan kamera: "+error.message);
+ }
+}
+
+cekLogin();
 </script>
 </body>
 </html>
