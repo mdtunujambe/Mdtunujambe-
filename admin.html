@@ -393,6 +393,151 @@ async function keluar(){
  location.reload();
 }
 
+let semuaGuru = [];
+let guruEditId = null;
+
+async function muatGuru(){
+ const tempat=document.getElementById("daftarGuru");
+ tempat.textContent="Memuat data guru...";
+
+ const {data,error}=await db.from("guru").select("*").order("nama_lengkap");
+
+ if(error){
+  tempat.textContent="Gagal memuat guru: "+error.message;
+  return;
+ }
+
+ semuaGuru=data||[];
+ tampilkanGuru();
+}
+
+function tampilkanGuru(){
+ const tempat=document.getElementById("daftarGuru");
+ const cari=document.getElementById("cariGuru").value.toLowerCase().trim();
+ tempat.innerHTML="";
+
+ const hasil=semuaGuru.filter(g=>
+  (g.nama_lengkap||"").toLowerCase().includes(cari)||
+  (g.nip||"").toLowerCase().includes(cari)||
+  (g.jabatan||"").toLowerCase().includes(cari)
+ );
+
+ if(hasil.length===0){
+  tempat.textContent="Belum ada data guru yang cocok.";
+  return;
+ }
+
+ hasil.forEach(g=>{
+  const div=document.createElement("div");
+  div.className="siswa";
+
+  const info=document.createElement("p");
+  info.textContent=
+   "NIP: "+(g.nip||"-")+
+   "\nNama: "+g.nama_lengkap+
+   "\nJenis kelamin: "+(g.jenis_kelamin||"-")+
+   "\nNomor HP: "+(g.no_hp||"-")+
+   "\nJabatan: "+(g.jabatan||"-")+
+   "\nAlamat: "+(g.alamat||"-");
+  info.style.whiteSpace="pre-line";
+
+  const edit=document.createElement("button");
+  edit.className="edit";
+  edit.textContent="Edit Data Guru";
+  edit.onclick=()=>editGuru(g.id);
+
+  const hapus=document.createElement("button");
+  hapus.className="hapus";
+  hapus.textContent="Hapus Data Guru";
+  hapus.onclick=()=>hapusGuru(g.id);
+
+  div.append(info,edit,hapus);
+  tempat.appendChild(div);
+ });
+}
+
+async function simpanGuru(){
+ const nama=document.getElementById("namaGuru").value.trim();
+ const p=document.getElementById("pesanGuru");
+
+ if(!nama){
+  p.textContent="Nama guru wajib diisi.";
+  return;
+ }
+
+ const isi={
+  nip:document.getElementById("nipGuru").value.trim()||null,
+  nama_lengkap:nama,
+  jenis_kelamin:document.getElementById("jkGuru").value||null,
+  no_hp:document.getElementById("hpGuru").value.trim()||null,
+  alamat:document.getElementById("alamatGuru").value.trim()||null,
+  jabatan:document.getElementById("jabatanGuru").value.trim()||null
+ };
+
+ p.textContent="Menyimpan data guru...";
+
+ let hasil;
+
+ if(guruEditId){
+  hasil=await db.from("guru").update(isi).eq("id",guruEditId);
+ }else{
+  hasil=await db.from("guru").insert(isi);
+ }
+
+ if(hasil.error){
+  p.textContent="Gagal menyimpan: "+hasil.error.message;
+  return;
+ }
+
+ p.textContent="Data guru berhasil disimpan.";
+ batalEditGuru();
+ await muatGuru();
+}
+
+function editGuru(id){
+ const g=semuaGuru.find(x=>x.id===id);
+ if(!g)return;
+
+ guruEditId=id;
+ document.getElementById("nipGuru").value=g.nip||"";
+ document.getElementById("namaGuru").value=g.nama_lengkap||"";
+ document.getElementById("jkGuru").value=g.jenis_kelamin||"";
+ document.getElementById("hpGuru").value=g.no_hp||"";
+ document.getElementById("alamatGuru").value=g.alamat||"";
+ document.getElementById("jabatanGuru").value=g.jabatan||"";
+
+ document.getElementById("tombolGuru").textContent="Simpan Perubahan Guru";
+ document.getElementById("batalGuru").style.display="block";
+ document.getElementById("pesanGuru").textContent="Silakan ubah data guru.";
+
+ document.getElementById("namaGuru").scrollIntoView({behavior:"smooth"});
+}
+
+function batalEditGuru(){
+ guruEditId=null;
+
+ ["nipGuru","namaGuru","jkGuru","hpGuru","alamatGuru","jabatanGuru"].forEach(id=>{
+  document.getElementById(id).value="";
+ });
+
+ document.getElementById("tombolGuru").textContent="Simpan Data Guru";
+ document.getElementById("batalGuru").style.display="none";
+}
+
+async function hapusGuru(id){
+ if(!confirm("Yakin ingin menghapus data guru ini?"))return;
+
+ const {error}=await db.from("guru").delete().eq("id",id);
+
+ if(error){
+  alert("Gagal menghapus: "+error.message);
+  return;
+ }
+
+ alert("Data guru berhasil dihapus.");
+ await muatGuru();
+}
+
 cekSesi();
 </script>
 </body>
