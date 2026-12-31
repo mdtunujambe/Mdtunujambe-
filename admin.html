@@ -69,7 +69,27 @@ const KUNCI_PUBLIK = "sb_publishable_c9CcJHxDYCKEZ2FBMQN8_w_jDk1_yhB";
 const EMAIL_ADMIN = "mdtunujambe@gmail.com";
 const db = supabase.createClient(URL_SUPABASE, KUNCI_PUBLIK);
 
-async function masuk(){
+async function lupaPassword(){
+ const email=document.getElementById("email").value.trim();
+ const p=document.getElementById("pesan");
+
+ if(!email){
+  p.textContent="Masukkan email admin terlebih dahulu.";
+  return;
+ }
+
+ p.textContent="Mengirim email pemulihan...";
+
+ const {error}=await db.auth.resetPasswordForEmail(email,{
+  redirectTo:"https://mdtunujambe.github.io/Mdtunujambe-/update-password.html"
+ });
+
+ if(error){
+  p.textContent="Gagal: "+error.message;
+ }else{
+  p.textContent="Email pemulihan berhasil dikirim. Periksa kotak masuk dan Spam.";
+ }
+}
  const email=document.getElementById("email").value.trim();
  const password=document.getElementById("password").value;
  const p=document.getElementById("pesan");
