@@ -5,51 +5,146 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MDTU Nahdlatul Ulama Desa Jambe</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
+*{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f3f7f3;color:#222}
-header{background:#087443;color:white;text-align:center;padding:25px 12px}
-header h1{font-size:23px}
-nav{background:#075b36;padding:13px;text-align:center}
+header{background:#087443;color:white;text-align:center;padding:30px 12px}
+header h1{font-size:25px;margin:5px}
+nav{background:#075b36;padding:14px;text-align:center;position:sticky;top:0}
 nav a{color:white;text-decoration:none;margin:10px;font-weight:bold}
-section{background:white;margin:15px;padding:20px;border-radius:10px}
+section{background:white;margin:15px auto;padding:20px;border-radius:10px;max-width:950px}
 h2{color:#087443}
-button{background:#087443;color:white;border:0;padding:11px 16px;border-radius:6px}
-input{margin:10px 0;max-width:100%}
-.gallery{display:flex;flex-wrap:wrap;gap:10px}
-.gallery img{width:100%;max-width:180px;border-radius:8px}
-footer{background:#075b36;color:white;text-align:center;padding:18px}
+.profile p{line-height:1.6}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.gallery img{width:100%;height:180px;object-fit:cover;border-radius:8px}
+.gallery-item{text-align:center}
+.gallery-item p{margin:7px;font-size:14px}
+.status{color:#666;font-size:14px}
+footer{background:#075b36;color:white;text-align:center;padding:18px;margin-top:25px}
+a.wa{color:#087443}
 </style>
 </head>
 <body>
+
 <header>
 <h1>MDTU NAHDLATUL ULAMA</h1>
 <p>Desa Jambe, Kecamatan Kertasemaya, Kabupaten Indramayu</p>
 </header>
+
 <nav>
 <a href="#beranda">Beranda</a>
 <a href="#profil">Profil</a>
 <a href="#galeri">Galeri</a>
 </nav>
+
 <section id="beranda">
 <h2>Selamat Datang</h2>
 <p>Selamat datang di website Madrasah Diniyah Takmiliyah Ula Nahdlatul Ulama Desa Jambe.</p>
+<p>Website resmi informasi dan kegiatan MDTU Nahdlatul Ulama Desa Jambe.</p>
 </section>
-<section id="profil">
+
+<section id="profil" class="profile">
 <h2>Profil Madrasah</h2>
-<p><b>Nama:</b> MDTU Nahdlatul Ulama Desa Jambe</p>
-<p><b>Kepala Madrasah:</b> H. Syahruddin, An, S.Pd.i</p>
-<p><b>Tahun Berdiri:</b> 2003</p>
-<p><b>Alamat:</b> Desa Jambe, Kecamatan Kertasemaya, Kabupaten Indramayu</p>
-<p><b>WhatsApp:</b> 081288215252</p>
+<p><b>Nama:</b> <span id="nama">MDTU Nahdlatul Ulama Desa Jambe</span></p>
+<p><b>Kepala Madrasah:</b> <span id="kepala">H. Syahruddin, An, S.Pd.i</span></p>
+<p><b>Tahun Berdiri:</b> <span id="tahun">2003</span></p>
+<p><b>Alamat:</b> <span id="alamat">Desa Jambe, Kecamatan Kertasemaya, Kabupaten Indramayu</span></p>
+<p><b>WhatsApp:</b> <a class="wa" id="whatsapp" href="https://wa.me/6281288215252">081288215252</a></p>
 </section>
+
 <section id="galeri">
 <h2>Galeri Foto Madrasah</h2>
-<p>Galeri foto akan dikembangkan melalui panel admin.</p>
+<p class="status" id="statusGaleri">Memuat foto galeri...</p>
 <div class="gallery" id="gallery"></div>
 </section>
+
 <footer>
-<p>© 2026 MDTU Nahdlatul Ulama Desa Jambe</p>
+<p>© 2027 MDTU Nahdlatul Ulama Desa Jambe</p>
+<p>Desa Jambe, Kecamatan Kertasemaya, Kabupaten Indramayu</p>
 </footer>
+
+<script>
+const SUPABASE_URL = "https://kfsndmhnufsjjixbyaei.supabase.co";
+const SUPABASE_KEY = "sb_publishable_c9CcJHxDYCKEZ2FBMQN8_w_jDk1_yhB";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+async function muatProfil(){
+  const {data,error} = await db
+    .from("profil_madrasah")
+    .select("*")
+    .order("updated_at",{ascending:false})
+    .limit(1);
+
+  if(error){
+    console.error("Gagal memuat profil:",error.message);
+    return;
+  }
+
+  if(data && data.length){
+    const p=data[0];
+    document.getElementById("nama").textContent=p.nama_madrasah || "MDTU Nahdlatul Ulama Desa Jambe";
+    document.getElementById("kepala").textContent=p.kepala_madrasah || "-";
+    document.getElementById("tahun").textContent=p.tahun_berdiri || "-";
+    document.getElementById("alamat").textContent=p.alamat || "-";
+
+    if(p.whatsapp){
+      const nomor=p.whatsapp.replace(/\D/g,"").replace(/^0/,"62");
+      const wa=document.getElementById("whatsapp");
+      wa.textContent=p.whatsapp;
+      wa.href="https://wa.me/"+nomor;
+    }
+  }
+}
+
+async function muatGaleri(){
+  const gallery=document.getElementById("gallery");
+  const status=document.getElementById("statusGaleri");
+
+  const {data,error}=await db
+    .from("galeri_madrasah")
+    .select("judul,url_foto,created_at")
+    .order("created_at",{ascending:false});
+
+  if(error){
+    status.textContent="Galeri belum dapat dimuat.";
+    console.error("Gagal memuat galeri:",error.message);
+    return;
+  }
+
+  gallery.innerHTML="";
+
+  const fotoValid=(data || []).filter(f=>f.url_foto);
+
+  if(!fotoValid.length){
+    status.textContent="Belum ada foto galeri.";
+    return;
+  }
+
+  status.textContent="";
+
+  fotoValid.forEach(f=>{
+    const item=document.createElement("div");
+    item.className="gallery-item";
+
+    const img=document.createElement("img");
+    img.src=f.url_foto;
+    img.alt=f.judul || "Foto kegiatan MDTU NU";
+    img.loading="lazy";
+
+    const caption=document.createElement("p");
+    caption.textContent=f.judul || "Kegiatan MDTU NU";
+
+    item.appendChild(img);
+    item.appendChild(caption);
+    gallery.appendChild(item);
+  });
+}
+
+muatProfil();
+muatGaleri();
+</script>
+
 </body>
 </html>
-
