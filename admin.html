@@ -684,6 +684,65 @@ async function muatAbsensi(){
   div.appendChild(info);
   tempat.appendChild(div);
  });
+}async function muatRekapAbsensi(){
+ const mulai=document.getElementById("rekapMulai").value;
+ const akhir=document.getElementById("rekapAkhir").value;
+ const hasil=document.getElementById("hasilRekap");
+
+ if(!mulai||!akhir){
+  hasil.textContent="Pilih tanggal awal dan akhir.";
+  return;
+ }
+
+ if(mulai>akhir){
+  hasil.textContent="Tanggal awal tidak boleh melewati tanggal akhir.";
+  return;
+ }
+
+ hasil.textContent="Memuat rekap...";
+
+ const {data,error}=await db.from("absensi_siswa")
+  .select("siswa_id,tanggal,status")
+  .gte("tanggal",mulai)
+  .lte("tanggal",akhir);
+
+ if(error){
+  hasil.textContent="Gagal memuat rekap: "+error.message;
+  return;
+ }
+
+ hasil.innerHTML="";
+
+ if(!data||data.length===0){
+  hasil.textContent="Belum ada absensi pada rentang tanggal tersebut.";
+  return;
+ }
+
+ semuaSiswa.forEach(s=>{
+  const catatan=data.filter(a=>String(a.siswa_id)===String(s.id));
+
+  const hadir=catatan.filter(a=>a.status==="Hadir").length;
+  const izin=catatan.filter(a=>a.status==="Izin").length;
+  const sakit=catatan.filter(a=>a.status==="Sakit").length;
+  const alpa=catatan.filter(a=>a.status==="Alpa").length;
+
+  if(catatan.length===0)return;
+
+  const div=document.createElement("div");
+  div.className="siswa";
+
+  const info=document.createElement("p");
+  info.textContent=
+   "Nama: "+s.nama_lengkap+
+   "\nHadir: "+hadir+
+   "\nIzin: "+izin+
+   "\nSakit: "+sakit+
+   "\nAlpa: "+alpa;
+
+  info.style.whiteSpace="pre-line";
+  div.appendChild(info);
+  hasil.appendChild(div);
+ });
 }
 cekSesi();
 </script>
