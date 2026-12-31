@@ -86,6 +86,32 @@ h2,h3{color:#176b3a}
 </section>
 
 <section>
+<h3>Data Guru MDTU NU</h3>
+<input id="nipGuru" placeholder="NIP / Nomor Induk Guru">
+<input id="namaGuru" placeholder="Nama lengkap guru">
+
+<select id="jkGuru">
+<option value="">Pilih jenis kelamin</option>
+<option value="Laki-laki">Laki-laki</option>
+<option value="Perempuan">Perempuan</option>
+</select>
+
+<input id="hpGuru" placeholder="Nomor HP">
+<input id="alamatGuru" placeholder="Alamat">
+<input id="jabatanGuru" placeholder="Jabatan">
+
+<button onclick="simpanGuru()" id="tombolGuru">Simpan Data Guru</button>
+<button onclick="batalEditGuru()" id="batalGuru" style="display:none;background:#555">Batal Edit</button>
+<p id="pesanGuru"></p>
+</section>
+
+<section>
+<h3>Daftar Guru</h3>
+<input id="cariGuru" placeholder="Cari nama atau jabatan guru..." oninput="tampilkanGuru()">
+<div id="daftarGuru">Memuat data guru...</div>
+</section>
+
+<section>
 <h3>Kelola Galeri Foto</h3>
 <div id="daftarFoto">Memuat galeri...</div>
 </section>
