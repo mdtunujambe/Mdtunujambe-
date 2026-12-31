@@ -77,77 +77,42 @@ function pesan(teks){
  document.getElementById("hasil").textContent=teks;
 }
 
+
 async function cekLogin(){
- const {data,error}=await db.auth.getSession();
-
- if(error || !data.session){
-  pesan("Silakan login admin terlebih dahulu melalui halaman admin.");
-  return false;
- }
-
- const email=data.session.user.email;
-
- if(!email || email.toLowerCase()!==EMAIL_ADMIN){
-  pesan("Akses ditolak. Hanya admin yang diizinkan.");
-  return false;
- }
-
- pesan("Login admin berhasil. Silakan mulai scan.");
- return true;
-}
-
-function tanggalHariIni(){
- const sekarang=new Date();
- const tahun=sekarang.getFullYear();
- const bulan=String(sekarang.getMonth()+1).padStart(2,"0");
- const hari=String(sekarang.getDate()).padStart(2,"0");
-
- return tahun+"-"+bulan+"-"+hari;
-}
-
-function jamSekarang(){
- const sekarang=new Date();
- return sekarang.toTimeString().slice(0,8);
-}
-
-async function prosesQR(barcode){
- if(sedangProses)return;
- sedangProses=true;
-
  try{
-  if(scanner){
-   await scanner.stop();
-   await scanner.clear();
-   scanner=null;
+  pesan("Menghubungkan ke Supabase...");
+
+  const hasil = await Promise.race([
+   db.auth.getSession(),
+   new Promise((_,reject)=>
+    setTimeout(()=>reject(new Error("Koneksi terlalu lama. Periksa internet.")),10000)
+   )
+  ]);
+
+  const {data,error}=hasil;
+
+  if(error) throw error;
+
+  if(!data.session){
+   pesan("Silakan login admin terlebih dahulu.");
+   return false;
   }
 
-  const cocok=barcode.match(/^MDTU-NU-(\d+)$/);
+  const email=data.session.user.email;
 
-  if(!cocok){
-   pesan("QR Code tidak valid.");
-   return;
+  if(!email || email.toLowerCase()!==EMAIL_ADMIN){
+   pesan("Akses ditolak. Hanya admin yang diizinkan.");
+   return false;
   }
 
-  const siswaId=cocok[1];
+  pesan("Login admin berhasil. Silakan mulai scan.");
+  return true;
 
-  pesan("Mencari data siswa...");
-
-  const {data:siswa,error:cariError}=await db
-   .from("siswa")
-   .select("id,nama_lengkap,nis")
-   .eq("id",siswaId)
-   .maybeSingle();
-
-  if(cariError){
-   pesan("Gagal mencari siswa: "+cariError.message);
-   return;
-  }
-
-  if(!siswa){
-   pesan("Data siswa tidak ditemukan.");
-   return;
-  }
-
+ }catch(error){
+  pesan("GAGAL LOGIN: "+error.message);
+  return false;
+ }
+}
   const tanggal=tanggalHariIni();
 
   const {data:ada,error:cekError}=await db
