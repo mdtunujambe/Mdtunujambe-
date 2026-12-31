@@ -95,3 +95,280 @@ h2,h3{color:#176b3a}
 </main>
 
 <script>
+const URL_SUPABASE = "https://kfsndmhnufsjjixbyaei.supabase.co";
+const KUNCI_PUBLIK = "sb_publishable_c9CcJHxDYCKEZ2FBMQN8_w_jDk1_yhB";
+const EMAIL_ADMIN = "mdtunujambe@gmail.com";
+
+const db = supabase.createClient(URL_SUPABASE,KUNCI_PUBLIK);
+let profilId = null;
+let siswaEditId = null;
+let semuaSiswa = [];
+
+function pesan(teks){
+ document.getElementById("pesan").textContent=teks;
+}
+
+async function lupaPassword(){
+ const email=document.getElementById("email").value.trim();
+ if(!email){
+  pesan("Masukkan email admin terlebih dahulu.");
+  return;
+ }
+ pesan("Mengirim email pemulihan...");
+ const {error}=await db.auth.resetPasswordForEmail(email,{
+  redirectTo:"https://mdtunujambe.github.io/Mdtunujambe-/update-password.html"
+ });
+ pesan(error?"Gagal: "+error.message:"Email pemulihan dikirim. Periksa Inbox dan Spam.");
+}
+
+async function masuk(){
+ const email=document.getElementById("email").value.trim().toLowerCase();
+ const password=document.getElementById("password").value;
+ if(!email||!password){pesan("Masukkan email dan password.");return;}
+ pesan("Memeriksa login...");
+ const {data,error}=await db.auth.signInWithPassword({email,password});
+ if(error){pesan("Login gagal: "+error.message);return;}
+ if(!data.user||data.user.email.toLowerCase()!==EMAIL_ADMIN){
+  await db.auth.signOut();
+  pesan("Email bukan email admin yang diizinkan.");
+  return;
+ }
+ await bukaPanel();
+}
+
+async function bukaPanel(){
+ document.getElementById("login").style.display="none";
+ document.getElementById("panel").style.display="block";
+ await muatProfil();
+ await muatGaleri();
+ await muatSiswa();
+}
+
+async function cekSesi(){
+ const {data,error}=await db.auth.getSession();
+ if(error||!data.session)return;
+ const user=data.session.user;
+ if(user&&user.email&&user.email.toLowerCase()===EMAIL_ADMIN){
+  await bukaPanel();
+ }else{
+  await db.auth.signOut();
+ }
+}
+
+async function muatProfil(){
+ const {data,error}=await db.from("profil_madrasah").select("*").limit(1).maybeSingle();
+ if(error){
+  document.getElementById("pesanProfil").textContent="Gagal memuat profil: "+error.message;
+  return;
+ }
+ if(!data)return;
+ profilId=data.id;
+ document.getElementById("nama").value=data.nama_madrasah||"";
+ document.getElementById("alamat").value=data.alamat||"";
+ document.getElementById("kepala").value=data.kepala_madrasah||"";
+ document.getElementById("tahun").value=data.tahun_berdiri||"";
+ document.getElementById("wa").value=data.whatsapp||"";
+}
+
+async function simpanProfil(){
+ const isi={
+  nama_madrasah:document.getElementById("nama").value.trim(),
+  alamat:document.getElementById("alamat").value.trim(),
+  kepala_madrasah:document.getElementById("kepala").value.trim(),
+  tahun_berdiri:document.getElementById("tahun").value.trim(),
+  whatsapp:document.getElementById("wa").value.trim(),
+  updated_at:new Date().toISOString()
+ };
+ let hasil;
+ if(profilId){
+  hasil=await db.from("profil_madrasah").update(isi).eq("id",profilId);
+ }else{
+  hasil=await db.from("profil_madrasah").insert(isi).select("id").single();
+  if(!hasil.error)profilId=hasil.data.id;
+ }
+ document.getElementById("pesanProfil").textContent=
+  hasil.error?"Gagal: "+hasil.error.message:"Profil berhasil disimpan.";
+}
+
+async function muatSiswa(){
+ const tempat=document.getElementById("daftarSiswa");
+ tempat.textContent="Memuat data siswa...";
+ const {data,error}=await db.from("siswa").select("*").order("nama_lengkap");
+ if(error){
+  tempat.textContent="Gagal memuat siswa: "+error.message;
+  return;
+ }
+ semuaSiswa=data||[];
+ tampilkanSiswa();
+}
+
+function tampilkanSiswa(){
+ const tempat=document.getElementById("daftarSiswa");
+ const cari=document.getElementById("cariSiswa").value.toLowerCase().trim();
+ tempat.innerHTML="";
+ const hasil=semuaSiswa.filter(s=>
+  (s.nama_lengkap||"").toLowerCase().includes(cari)||
+  (s.nis||"").toLowerCase().includes(cari)||
+  (s.kelas||"").toLowerCase().includes(cari)
+ );
+ if(hasil.length===0){
+  tempat.textContent="Belum ada data siswa yang cocok.";
+  return;
+ }
+ hasil.forEach(s=>{
+  const div=document.createElement("div");
+  div.className="siswa";
+  const info=document.createElement("p");
+  info.textContent="NIS: "+(s.nis||"-")+
+   "\nNama: "+s.nama_lengkap+
+   "\nJenis kelamin: "+(s.jenis_kelamin||"-")+
+   "\nKelas: "+(s.kelas||"-")+
+   "\nAlamat: "+(s.alamat||"-");
+  info.style.whiteSpace="pre-line";
+  const edit=document.createElement("button");
+  edit.className="edit";
+  edit.textContent="Edit Data";
+  edit.onclick=()=>editSiswa(s.id);
+  const hapus=document.createElement("button");
+  hapus.className="hapus";
+  hapus.textContent="Hapus Data";
+  hapus.onclick=()=>hapusSiswa(s.id);
+  div.append(info,edit,hapus);
+  tempat.appendChild(div);
+ });
+}
+
+async function simpanSiswa(){
+ const nama=document.getElementById("namaSiswa").value.trim();
+ if(!nama){
+  document.getElementById("pesanSiswa").textContent="Nama siswa wajib diisi.";
+  return;
+ }
+ const nis=document.getElementById("nis").value.trim();
+ const isi={
+  nis:nis||null,
+  nama_lengkap:nama,
+  jenis_kelamin:document.getElementById("jk").value||null,
+  tempat_lahir:document.getElementById("tempatLahir").value.trim()||null,
+  tanggal_lahir:document.getElementById("tanggalLahir").value||null,
+  nama_orang_tua:document.getElementById("orangTua").value.trim()||null,
+  alamat:document.getElementById("alamatSiswa").value.trim()||null,
+  kelas:document.getElementById("kelas").value.trim()||null
+ };
+ const p=document.getElementById("pesanSiswa");
+ p.textContent="Menyimpan data...";
+ let hasil;
+ if(siswaEditId){
+  hasil=await db.from("siswa").update(isi).eq("id",siswaEditId);
+ }else{
+  hasil=await db.from("siswa").insert(isi);
+ }
+ if(hasil.error){
+  p.textContent="Gagal menyimpan: "+hasil.error.message;
+  return;
+ }
+ p.textContent=siswaEditId?"Data siswa berhasil diperbarui.":"Siswa berhasil ditambahkan.";
+ batalEdit();
+ await muatSiswa();
+}
+
+function editSiswa(id){
+ const s=semuaSiswa.find(x=>x.id===id);
+ if(!s)return;
+ siswaEditId=id;
+ document.getElementById("nis").value=s.nis||"";
+ document.getElementById("namaSiswa").value=s.nama_lengkap||"";
+ document.getElementById("jk").value=s.jenis_kelamin||"";
+ document.getElementById("tempatLahir").value=s.tempat_lahir||"";
+ document.getElementById("tanggalLahir").value=s.tanggal_lahir||"";
+ document.getElementById("orangTua").value=s.nama_orang_tua||"";
+ document.getElementById("alamatSiswa").value=s.alamat||"";
+ document.getElementById("kelas").value=s.kelas||"";
+ document.getElementById("judulFormSiswa").textContent="Edit Data Siswa";
+ document.getElementById("tombolSimpanSiswa").textContent="Simpan Perubahan";
+ document.getElementById("tombolBatal").style.display="block";
+ document.getElementById("pesanSiswa").textContent="Silakan ubah data siswa.";
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function batalEdit(){
+ siswaEditId=null;
+ ["nis","namaSiswa","jk","tempatLahir","tanggalLahir","orangTua","alamatSiswa","kelas"].forEach(id=>{
+  document.getElementById(id).value="";
+ });
+ document.getElementById("judulFormSiswa").textContent="Tambah Siswa Baru";
+ document.getElementById("tombolSimpanSiswa").textContent="Simpan Data Siswa";
+ document.getElementById("tombolBatal").style.display="none";
+}
+
+async function hapusSiswa(id){
+ if(!confirm("Yakin ingin menghapus data siswa ini?"))return;
+ const {error}=await db.from("siswa").delete().eq("id",id);
+ if(error){alert("Gagal menghapus: "+error.message);return;}
+ alert("Data siswa berhasil dihapus.");
+ await muatSiswa();
+}
+
+async function uploadFoto(){
+ const file=document.getElementById("fileFoto").files[0];
+ const judul=document.getElementById("judulFoto").value.trim();
+ const p=document.getElementById("pesanFoto");
+ if(!file){p.textContent="Pilih foto terlebih dahulu.";return;}
+ if(!judul){p.textContent="Masukkan judul foto.";return;}
+ p.textContent="Mengunggah foto...";
+ const namaFile=Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+ const {error:uploadError}=await db.storage.from("galeri-madrasah").upload(namaFile,file);
+ if(uploadError){p.textContent="Gagal upload: "+uploadError.message;return;}
+ const {data:urlData}=db.storage.from("galeri-madrasah").getPublicUrl(namaFile);
+ const {error:dbError}=await db.from("galeri_madrasah").insert({
+  judul:judul,url_foto:urlData.publicUrl
+ });
+ if(dbError){p.textContent="Gagal menyimpan data foto: "+dbError.message;return;}
+ p.textContent="Foto berhasil diunggah.";
+ document.getElementById("judulFoto").value="";
+ document.getElementById("fileFoto").value="";
+ await muatGaleri();
+}
+
+async function muatGaleri(){
+ const tempat=document.getElementById("daftarFoto");
+ tempat.textContent="Memuat galeri...";
+ const {data,error}=await db.from("galeri_madrasah").select("*").order("created_at",{ascending:false});
+ if(error){tempat.textContent="Gagal memuat galeri: "+error.message;return;}
+ tempat.innerHTML="";
+ if(!data||data.length===0){tempat.textContent="Belum ada foto galeri.";return;}
+ data.forEach(f=>{
+  const div=document.createElement("div");
+  div.className="foto";
+  const img=document.createElement("img");
+  img.src=f.url_foto;
+  img.alt=f.judul||"Foto madrasah";
+  const judul=document.createElement("p");
+  judul.textContent=f.judul||"Tanpa judul";
+  const tombol=document.createElement("button");
+  tombol.className="hapus";
+  tombol.textContent="Hapus Data Foto";
+  tombol.onclick=()=>hapusFoto(f.id);
+  div.append(img,judul,tombol);
+  tempat.appendChild(div);
+ });
+}
+
+async function hapusFoto(id){
+ if(!confirm("Yakin ingin menghapus data foto ini?"))return;
+ const {error}=await db.from("galeri_madrasah").delete().eq("id",id);
+ if(error){alert("Gagal menghapus: "+error.message);return;}
+ alert("Data foto berhasil dihapus.");
+ await muatGaleri();
+}
+
+async function keluar(){
+ await db.auth.signOut();
+ location.reload();
+}
+
+cekSesi();
+</script>
+</body>
+</html>
+
