@@ -1,1 +1,57 @@
-https://script.google.com/macros/s/AKfycbw_6YRnozhxBjv5hHBq0oIHMunbflkRWlrfUbf8TJVps600PvBCNjYHc0KzAoYfVUnv/exec
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scanner MDTU NU JAMBE</title>
+  <script src="https://unpkg.com/html5-qrcode"></script>
+</head>
+<body style="text-align:center;font-family:Arial">
+
+  <h2>ABSENSI MDTU NU JAMBE</h2>
+  <h3>PEMINDAI BARCODE SISWA</h3>
+
+  <div id="reader" style="width:100%;max-width:400px;margin:auto"></div>
+
+  <p id="hasil">Siap melakukan scan</p>
+
+  <button onclick="mulaiScan()">MULAI SCAN</button>
+  <button onclick="berhentiScan()">BERHENTI</button>
+
+  <script>
+    let scanner = null;
+
+    function mulaiScan() {
+      if (scanner) return;
+
+      scanner = new Html5Qrcode("reader");
+
+      scanner.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: { width: 250, height: 120 } },
+        function(barcode) {
+          document.getElementById("hasil").innerText =
+            "Barcode terbaca: " + barcode;
+        }
+      ).catch(function(err) {
+        document.getElementById("hasil").innerText =
+          "Kamera gagal dibuka: " + err;
+        scanner = null;
+      });
+    }
+
+    function berhentiScan() {
+      if (scanner) {
+        scanner.stop().then(function() {
+          scanner.clear();
+          scanner = null;
+          document.getElementById("hasil").innerText =
+            "Pemindai dihentikan";
+        });
+      }
+    }
+  </script>
+
+</body>
+</html>
