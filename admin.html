@@ -89,9 +89,18 @@ async function lupaPassword(){
  }else{
   p.textContent="Email pemulihan berhasil dikirim. Periksa kotak masuk dan Spam.";
  }
+async function lupaPassword(){
+ // kode lupa password Anda
 }
- const email=document.getElementById("email").value.trim();
- const password=document.getElementById("password").value;
+
+// TEMPEL KODE MASUK DI SINI
+async function masuk(){
+ // kode login yang baru
+}
+
+function tampilkanPanel(){
+ // kode berikutnya
+}
  const p=document.getElementById("pesan");
  p.textContent="Memeriksa login...";
  const {data,error}=await db.auth.signInWithPassword({email,password});
