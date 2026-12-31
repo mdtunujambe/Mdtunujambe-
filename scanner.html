@@ -2,56 +2,237 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Scanner MDTU NU JAMBE</title>
-  <script src="https://unpkg.com/html5-qrcode@2.3.8/minified/html5-qrcode.min.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scanner MDTU NU JAMBE</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/minified/html5-qrcode.min.js"></script>
+
+<style>
+body{
+ font-family:Arial,sans-serif;
+ text-align:center;
+ background:#f3f6f3;
+ padding:18px;
+ color:#183b28;
+}
+main{
+ max-width:450px;
+ margin:auto;
+ background:white;
+ padding:20px;
+ border-radius:12px;
+}
+button{
+ width:100%;
+ padding:14px;
+ margin:8px 0;
+ background:#176b3a;
+ color:white;
+ border:0;
+ border-radius:8px;
+ font-weight:bold;
+}
+#hasil{
+ padding:12px;
+ background:#eef5ee;
+ border-radius:8px;
+ white-space:pre-line;
+}
+</style>
 </head>
-<body style="text-align:center;font-family:Arial">
 
-  <h2>ABSENSI MDTU NU JAMBE</h2>
-  <h3>PEMINDAI BARCODE SISWA</h3>
+<body>
+<main>
+<h2>ABSENSI MDTU NU JAMBE</h2>
+<h3>PEMINDAI QR CODE SISWA</h3>
 
-  <div id="reader" style="width:100%;max-width:400px;margin:auto"></div>
+<div id="reader"></div>
 
-  <p id="hasil">Siap melakukan scan</p>
+<p id="hasil">Memeriksa login admin...</p>
 
-  <button onclick="mulaiScan()">MULAI SCAN</button>
-  <button onclick="berhentiScan()">BERHENTI</button>
+<button onclick="mulaiScan()">MULAI SCAN</button>
+<button onclick="berhentiScan()">BERHENTI</button>
+</main>
 
-  <script>
-    let scanner = null;
+<script>
+const URL_SUPABASE =
+"https://kfsndmhnufsjjixbyaei.supabase.co";
 
-    function mulaiScan() {
-      if (scanner) return;
+const KUNCI_PUBLIK =
+"sb_publishable_c9CcJHxDYCKEZ2FBMQN8_w_jDk1_yhB";
 
-      scanner = new Html5Qrcode("reader");
+const EMAIL_ADMIN = "mdtunujambe@gmail.com";
 
-      scanner.start(
-        { facingMode: "environment" },
-        { fps: 10, qrbox: { width: 250, height: 120 } },
-        function(barcode) {
-          document.getElementById("hasil").innerText =
-            "Barcode terbaca: " + barcode;
-        }
-      ).catch(function(err) {
-        document.getElementById("hasil").innerText =
-          "Kamera gagal dibuka: " + err;
-        scanner = null;
-      });
-    }
+const db = supabase.createClient(
+ URL_SUPABASE,
+ KUNCI_PUBLIK
+);
 
-    function berhentiScan() {
-      if (scanner) {
-        scanner.stop().then(function() {
-          scanner.clear();
-          scanner = null;
-          document.getElementById("hasil").innerText =
-            "Pemindai dihentikan";
-        });
-      }
-    }
-  </script>
+let scanner = null;
+let sedangProses = false;
 
+function pesan(teks){
+ document.getElementById("hasil").textContent=teks;
+}
+
+async function cekLogin(){
+ const {data,error}=await db.auth.getSession();
+
+ if(error || !data.session){
+  pesan("Silakan login admin terlebih dahulu melalui halaman admin.");
+  return false;
+ }
+
+ const email=data.session.user.email;
+
+ if(!email || email.toLowerCase()!==EMAIL_ADMIN){
+  pesan("Akses ditolak. Hanya admin yang diizinkan.");
+  return false;
+ }
+
+ pesan("Login admin berhasil. Silakan mulai scan.");
+ return true;
+}
+
+function tanggalHariIni(){
+ const sekarang=new Date();
+ const tahun=sekarang.getFullYear();
+ const bulan=String(sekarang.getMonth()+1).padStart(2,"0");
+ const hari=String(sekarang.getDate()).padStart(2,"0");
+
+ return tahun+"-"+bulan+"-"+hari;
+}
+
+function jamSekarang(){
+ const sekarang=new Date();
+ return sekarang.toTimeString().slice(0,8);
+}
+
+async function prosesQR(barcode){
+ if(sedangProses)return;
+ sedangProses=true;
+
+ try{
+  if(scanner){
+   await scanner.stop();
+   await scanner.clear();
+   scanner=null;
+  }
+
+  const cocok=barcode.match(/^MDTU-NU-(\d+)$/);
+
+  if(!cocok){
+   pesan("QR Code tidak valid.");
+   return;
+  }
+
+  const siswaId=cocok[1];
+
+  pesan("Mencari data siswa...");
+
+  const {data:siswa,error:cariError}=await db
+   .from("siswa")
+   .select("id,nama_lengkap,nis")
+   .eq("id",siswaId)
+   .maybeSingle();
+
+  if(cariError){
+   pesan("Gagal mencari siswa: "+cariError.message);
+   return;
+  }
+
+  if(!siswa){
+   pesan("Data siswa tidak ditemukan.");
+   return;
+  }
+
+  const tanggal=tanggalHariIni();
+
+  const {data:ada,error:cekError}=await db
+   .from("absensi_siswa")
+   .select("id")
+   .eq("siswa_id",siswa.id)
+   .eq("tanggal",tanggal)
+   .limit(1);
+
+  if(cekError){
+   pesan("Gagal memeriksa absensi: "+cekError.message);
+   return;
+  }
+
+  if(ada && ada.length>0){
+   pesan(
+    "Siswa sudah absen hari ini.\n"+
+    "Nama: "+siswa.nama_lengkap
+   );
+   return;
+  }
+
+  const {error:simpanError}=await db
+   .from("absensi_siswa")
+   .insert({
+    siswa_id:siswa.id,
+    tanggal:tanggal,
+    jam:jamSekarang(),
+    status:"Hadir",
+    keterangan:"Absensi melalui QR Code"
+   });
+
+  if(simpanError){
+   pesan("Gagal menyimpan absensi: "+simpanError.message);
+   return;
+  }
+
+  pesan(
+   "ABSENSI BERHASIL!\n\n"+
+   "Nama: "+siswa.nama_lengkap+
+   "\nNIS: "+(siswa.nis||"-")+
+   "\nTanggal: "+tanggal+
+   "\nJam: "+jamSekarang()+
+   "\nStatus: HADIR"
+  );
+
+ }catch(error){
+  pesan("Terjadi kesalahan: "+error.message);
+ }finally{
+  sedangProses=false;
+ }
+}
+
+async function mulaiScan(){
+ if(sedangProses)return;
+
+ const login=await cekLogin();
+ if(!login)return;
+
+ if(scanner)return;
+
+ scanner=new Html5Qrcode("reader");
+
+ scanner.start(
+  {facingMode:"environment"},
+  {fps:10,qrbox:{width:250,height:180}},
+  function(barcode){
+   prosesQR(barcode);
+  }
+ ).catch(function(error){
+  pesan("Kamera gagal dibuka: "+error);
+  scanner=null;
+ });
+}
+
+async function berhentiScan(){
+ if(scanner){
+  await scanner.stop();
+  await scanner.clear();
+  scanner=null;
+ }
+ pesan("Pemindai dihentikan.");
+}
+
+cekLogin();
+</script>
 </body>
 </html>
