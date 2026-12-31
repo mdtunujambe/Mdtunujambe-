@@ -213,6 +213,52 @@ async function mulaiScan(){
   }
 
   if(!window.Html5Qrcode){
+   pesan("Library QR gagal dimuat. Periksa internet.");
+   return;
+  }
+
+  pesan("Meminta akses kamera...");
+
+  scanner=new Html5Qrcode("reader");
+
+  await scanner.start(
+   {facingMode:"environment"},
+   {fps:10,qrbox:{width:250,height:180}},
+   function(barcode){
+    prosesQR(barcode);
+   }
+  );
+
+  pesan("Kamera aktif. Arahkan ke QR Code siswa.");
+
+ }catch(error){
+  pesan("KAMERA GAGAL: "+error);
+  scanner=null;
+ }
+}
+
+async function berhentiScan(){
+ try{
+  if(scanner){
+   await scanner.stop();
+   await scanner.clear();
+   scanner=null;
+  }
+  pesan("Pemindai dihentikan.");
+ }catch(error){
+  pesan("Gagal menghentikan kamera: "+error);
+ }
+}
+
+cekLogin();
+  if(!login)return;
+
+  if(scanner){
+   pesan("Pemindai sudah berjalan.");
+   return;
+  }
+
+  if(!window.Html5Qrcode){
    pesan("Library pemindai QR gagal dimuat. Periksa koneksi internet.");
    return;
   }
