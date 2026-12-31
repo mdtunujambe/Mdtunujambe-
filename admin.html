@@ -204,6 +204,8 @@ async function bukaPanel(){
  await muatGaleri();
  await muatSiswa();
  await muatGuru();
+ await muatPilihanSiswa();
+ await muatAbsensi();
 }
 async function cekSesi(){
  const {data,error}=await db.auth.getSession();
