@@ -105,6 +105,19 @@ h2,h3{color:#176b3a}
 <h3>Daftar Absensi Siswa</h3>
 <div id="daftarAbsensi">Memuat absensi...</div>
 </section>
+ <section>
+<h3>Rekap Absensi Siswa</h3>
+
+<label>Pilih Tanggal Awal</label>
+<input type="date" id="rekapMulai">
+
+<label>Pilih Tanggal Akhir</label>
+<input type="date" id="rekapAkhir">
+
+<button onclick="muatRekapAbsensi()">Tampilkan Rekap</button>
+
+<div id="hasilRekap">Belum ada rekap.</div>
+ </section>
 <section>
 <h3>Upload Foto Galeri</h3>
 <input id="judulFoto" placeholder="Judul foto">
