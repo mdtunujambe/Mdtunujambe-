@@ -261,7 +261,9 @@ cekLogin();
  pesan("Pemindai dihentikan.");
 }
 
-cekLogin();
+cekLogin().catch(error=>{
+ pesan("KESALAHAN: "+error.message);
+});
 </script>
 </body>
 </html>
