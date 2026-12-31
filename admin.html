@@ -633,13 +633,12 @@ async function simpanAbsensi(){
  document.getElementById("keteranganAbsensi").value="";
  await muatAbsensi();
 }
-
 async function muatAbsensi(){
  const tempat=document.getElementById("daftarAbsensi");
  tempat.textContent="Memuat absensi...";
 
  const {data,error}=await db.from("absensi_siswa")
-  .select("id,tanggal,jam,status,keterangan,siswa(nama_lengkap)")
+  .select("id,siswa_id,tanggal,jam,status,keterangan")
   .order("tanggal",{ascending:false});
 
  if(error){
@@ -655,15 +654,19 @@ async function muatAbsensi(){
  }
 
  data.forEach(a=>{
+  const siswa=semuaSiswa.find(s=>String(s.id)===String(a.siswa_id));
+
   const div=document.createElement("div");
   div.className="siswa";
+
   const info=document.createElement("p");
   info.textContent=
-   "Nama: "+(a.siswa?.nama_lengkap||"Tidak diketahui")+
+   "Nama: "+(siswa?siswa.nama_lengkap:"Siswa tidak ditemukan")+
    "\nTanggal: "+a.tanggal+
    "\nJam: "+(a.jam||"-")+
    "\nStatus: "+a.status+
    "\nKeterangan: "+(a.keterangan||"-");
+
   info.style.whiteSpace="pre-line";
   div.appendChild(info);
   tempat.appendChild(div);
