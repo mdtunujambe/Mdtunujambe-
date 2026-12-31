@@ -572,7 +572,101 @@ async function hapusGuru(id){
  alert("Data guru berhasil dihapus.");
  await muatGuru();
 }
+async function muatPilihanSiswa(){
+ const pilih=document.getElementById("pilihSiswa");
+ pilih.innerHTML='<option value="">Pilih nama siswa</option>';
 
+ const {data,error}=await db.from("siswa")
+  .select("id,nama_lengkap")
+  .order("nama_lengkap");
+
+ if(error){
+  document.getElementById("pesanAbsensi").textContent=
+   "Gagal memuat siswa: "+error.message;
+  return;
+ }
+
+ (data||[]).forEach(s=>{
+  const opsi=document.createElement("option");
+  opsi.value=s.id;
+  opsi.textContent=s.nama_lengkap;
+  pilih.appendChild(opsi);
+ });
+}
+
+async function simpanAbsensi(){
+ const siswaId=document.getElementById("pilihSiswa").value;
+ const tanggal=document.getElementById("tanggalAbsensi").value;
+ const status=document.getElementById("statusAbsensi").value;
+ const keterangan=document.getElementById("keteranganAbsensi").value.trim();
+
+ const p=document.getElementById("pesanAbsensi");
+
+ if(!siswaId){
+  p.textContent="Silakan pilih siswa.";
+  return;
+ }
+
+ if(!tanggal){
+  p.textContent="Silakan pilih tanggal.";
+  return;
+ }
+
+ p.textContent="Menyimpan absensi...";
+
+ const {error}=await db.from("absensi_siswa").insert({
+  siswa_id:siswaId,
+  tanggal: tanggal,
+  status: status,
+  keterangan: keterangan||null
+ });
+
+ if(error){
+  p.textContent="Gagal menyimpan: "+error.message;
+  return;
+ }
+
+ p.textContent="Absensi berhasil disimpan.";
+ document.getElementById("pilihSiswa").value="";
+ document.getElementById("keteranganAbsensi").value="";
+ await muatAbsensi();
+}
+
+async function muatAbsensi(){
+ const tempat=document.getElementById("daftarAbsensi");
+ tempat.textContent="Memuat absensi...";
+
+ const {data,error}=await db.from("absensi_siswa")
+  .select("id,tanggal,jam,status,keterangan,siswa(nama_lengkap)")
+  .order("tanggal",{ascending:false});
+
+ if(error){
+  tempat.textContent="Gagal memuat absensi: "+error.message;
+  return;
+ }
+
+ tempat.innerHTML="";
+
+ if(!data||data.length===0){
+  tempat.textContent="Belum ada data absensi.";
+  return;
+ }
+
+ data.forEach(a=>{
+  const div=document.createElement("div");
+  div.className="siswa";
+  const info=document.createElement("p");
+  info.textContent=
+   "Nama: "+(a.siswa?.nama_lengkap||"Tidak diketahui")+
+   "\nTanggal: "+a.tanggal+
+   "\nJam: "+(a.jam||"-")+
+   "\nStatus: "+a.status+
+   "\nKeterangan: "+(a.keterangan||"-");
+  info.style.whiteSpace="pre-line";
+  div.appendChild(info);
+  tempat.appendChild(div);
+ });
+}
 cekSesi();
 </script>
 </body>
