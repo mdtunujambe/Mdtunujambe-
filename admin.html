@@ -309,8 +309,25 @@ function tampilkanSiswa(){
   hapus.className="hapus";
   hapus.textContent="Hapus Data";
   hapus.onclick=()=>hapusSiswa(s.id);
-  div.append(info,edit,hapus);
-  tempat.appendChild(div);
+  const qrBox=document.createElement("div");
+qrBox.style.textAlign="center";
+qrBox.style.margin="15px 0";
+
+const qr=document.createElement("div");
+qrBox.appendChild(qr);
+
+const nomor=document.createElement("p");
+nomor.textContent="Kode QR: MDTU-NU-"+s.id;
+qrBox.appendChild(nomor);
+
+div.append(info,edit,hapus,qrBox);
+tempat.appendChild(div);
+
+new QRCode(qr,{
+ text:"MDTU-NU-"+s.id,
+ width:150,
+ height:150
+});
  });
 }
 
