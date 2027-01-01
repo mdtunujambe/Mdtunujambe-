@@ -653,43 +653,7 @@ function tampilkanGuru(){
  });
 }
 
-async function simpanGuru(){
- const nama=document.getElementById("namaGuru").value.trim();
- const p=document.getElementById("pesanGuru");
-
- if(!nama){
-  p.textContent="Nama guru wajib diisi.";
-  return;
- }
-
- const isi={
-  nip:document.getElementById("nipGuru").value.trim()||null,
-  nama_lengkap:nama,
-  jenis_kelamin:document.getElementById("jkGuru").value||null,
-  no_hp:document.getElementById("hpGuru").value.trim()||null,
-  alamat:document.getElementById("alamatGuru").value.trim()||null,
-  jabatan:document.getElementById("jabatanGuru").value.trim()||null
- };
-
- p.textContent="Menyimpan data guru...";
-
- let hasil;
-
- if(guruEditId){
-  hasil=await db.from("guru").update(isi).eq("id",guruEditId);
- }else{
-  hasil=await db.from("guru").insert(isi);
- }
-
- if(hasil.error){
-  p.textContent="Gagal menyimpan: "+hasil.error.message;
-  return;
- }
-
- p.textContent="Data guru berhasil disimpan.";
- batalEditGuru();
- await muatGuru();
-}
+Success. No rows returned
 
 function editGuru(id){
  const g=semuaGuru.find(x=>x.id===id);
