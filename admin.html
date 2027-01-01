@@ -701,7 +701,11 @@ async function simpanAbsensi(){
  });
 
  if(error){
-  p.textContent="Gagal menyimpan: "+error.message;
+  if(error.code==="23505"){
+    p.textContent="Siswa sudah absen pada tanggal tersebut.";
+  }else{
+    p.textContent="Gagal menyimpan: "+error.message;
+  }
   return;
  }
 
