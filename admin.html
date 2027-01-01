@@ -866,18 +866,20 @@ tabel.style.fontSize="14px";
 hasil.style.overflowX="auto";
 
 
- const kepala=document.createElement("thead");
- kepala.innerHTML=`
- <tr>
-  <th>No.</th>
-  <th>Nama Siswa</th>
-  <th>Hadir</th>
-  <th>Izin</th>
-  <th>Sakit</th>
-  <th>Alpa</th>
-  <th>Persentase Kehadiran</th>
- </tr>
- `;
+ 
+const kepala=document.createElement("thead");
+kepala.innerHTML=`
+<tr style="background:#176b3a;color:white;">
+ <th>No.</th>
+ <th>Nama Siswa</th>
+ <th>Hadir</th>
+ <th>Izin</th>
+ <th>Sakit</th>
+ <th>Alpa</th>
+ <th>Persentase Kehadiran</th>
+</tr>
+`;
+
 
  tabel.appendChild(kepala);
 
