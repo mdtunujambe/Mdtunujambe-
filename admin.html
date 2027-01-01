@@ -21,6 +21,16 @@ img{max-width:100%;border-radius:8px}
 h2,h3{color:#176b3a}
 
 @media print{
+ @page{
+  size:A4 portrait;
+  margin:12mm;
+ }
+
+ body{
+  background:white;
+  padding:0;
+ }
+
  body *{
   visibility:hidden;
  }
@@ -36,10 +46,12 @@ h2,h3{color:#176b3a}
   top:0;
   width:100%;
   margin:0;
-  padding:20px;
+  padding:10px;
   box-sizing:border-box;
   background:white;
   box-shadow:none;
+  color:black;
+  font-size:12px;
  }
 
  #laporanRekap button,
@@ -50,29 +62,22 @@ h2,h3{color:#176b3a}
 
  #laporanRekap table{
   width:100%;
+  min-width:0;
   border-collapse:collapse;
+  font-size:11px;
  }
 
  #laporanRekap th,
  #laporanRekap td{
   border:1px solid black;
-  padding:8px;
+  padding:6px 3px;
   text-align:center;
  }
 
- @page{
-  size:A4 portrait;
-  margin:15mm;
+ #laporanRekap h3{
+  color:black;
  }
 }
-
- }</style>
-</head>
-<body>
-<main>
-<div style="text-align:center;margin-bottom:15px;">
-<img src="logo.png" alt="Logo Resmi MDTU Nahdlatul Ulama"
-style="width:120px;height:120px;object-fit:contain;">
 </div>
 <h2 style="text-align:center;">Panel Admin MDTU NU Desa Jambe</h2>
 
