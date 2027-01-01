@@ -297,7 +297,15 @@ function tampilkanSiswa(){
  }
  hasil.forEach(s=>{
   const div=document.createElement("div");
-  div.className="siswa";
+  div.className="siswa";if(s.foto_url){
+ const foto=document.createElement("img");
+ foto.src=s.foto_url;
+ foto.alt="Foto "+s.nama_lengkap;
+ foto.style.width="120px";
+ foto.style.height="140px";
+ foto.style.objectFit="cover";
+ div.appendChild(foto);
+  }
   const info=document.createElement("p");
   info.textContent="NIS: "+(s.nis||"-")+
    "\nNama: "+s.nama_lengkap+
