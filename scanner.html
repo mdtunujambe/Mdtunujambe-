@@ -229,7 +229,17 @@ if(siswa.foto_url){
  foto.style.objectFit="cover";
  foto.style.borderRadius="8px";
  hasil.appendChild(foto);
-}
+}const jam=jamSekarang();
+
+const {error:simpanError}=await db
+ .from("absensi_siswa")
+ .insert({
+  siswa_id:siswa.id,
+  tanggal:tanggal,
+  jam:jam,
+  status:"Hadir",
+  keterangan:"Absensi melalui QR Code"
+ });
 
 const info=document.createElement("p");
 info.style.whiteSpace="pre-line";
