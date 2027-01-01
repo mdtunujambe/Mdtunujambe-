@@ -213,14 +213,35 @@ const {data:siswa,error:siswaError}=await db
 
   if(simpanError) throw simpanError;
 
-  pesan(
-   "ABSENSI BERHASIL!\n\n"+
-   "Nama: "+siswa.nama_lengkap+
-   "\nNIS: "+(siswa.nis||"-")+
-   "\nTanggal: "+tanggal+
-   "\nJam: "+jam+
-   "\nStatus: HADIR"
-  );
+const hasil=document.getElementById("hasil");
+hasil.innerHTML="";
+
+const judul=document.createElement("h3");
+judul.textContent="ABSENSI BERHASIL!";
+hasil.appendChild(judul);
+
+if(siswa.foto_url){
+ const foto=document.createElement("img");
+ foto.src=siswa.foto_url;
+ foto.alt="Foto "+siswa.nama_lengkap;
+ foto.style.width="130px";
+ foto.style.height="150px";
+ foto.style.objectFit="cover";
+ foto.style.borderRadius="8px";
+ hasil.appendChild(foto);
+}
+
+const info=document.createElement("p");
+info.style.whiteSpace="pre-line";
+info.textContent=
+ "Nama: "+siswa.nama_lengkap+
+ "\nNIS: "+(siswa.nis||"-")+
+ "\nKelas: "+(siswa.kelas||"-")+
+ "\nTanggal: "+tanggal+
+ "\nJam: "+jam+
+ "\nStatus: HADIR";
+
+hasil.appendChild(info);
 
  }catch(error){
   pesan("GAGAL ABSENSI: "+error.message);
