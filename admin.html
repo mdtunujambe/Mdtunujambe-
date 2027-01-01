@@ -930,6 +930,33 @@ baris.appendChild(sel);
 
  tabel.appendChild(badan);
  hasil.appendChild(tabel);
+const totalSiswa=semuaSiswa.length;
+const totalHadir=data.filter(a=>a.status==="Hadir").length;
+const totalIzin=data.filter(a=>a.status==="Izin").length;
+const totalSakit=data.filter(a=>a.status==="Sakit").length;
+const totalAlpa=data.filter(a=>a.status==="Alpa").length;
+
+const rataPersen=data.length>0
+ ? ((totalHadir/data.length)*100).toFixed(1)
+ : "0";
+
+const ringkasan=document.createElement("div");
+ringkasan.style.marginTop="20px";
+ringkasan.style.padding="15px";
+ringkasan.style.border="1px solid #176b3a";
+ringkasan.style.borderRadius="8px";
+ringkasan.innerHTML=`
+<h3>RINGKASAN KEHADIRAN</h3>
+<p>Jumlah seluruh siswa: ${totalSiswa}</p>
+<p>Total Hadir: ${totalHadir}</p>
+<p>Total Izin: ${totalIzin}</p>
+<p>Total Sakit: ${totalSakit}</p>
+<p>Total Alpa: ${totalAlpa}</p>
+<p>Rata-rata kehadiran: ${rataPersen}%</p>
+`;
+
+hasil.appendChild(ringkasan);
+
 }
 
 
