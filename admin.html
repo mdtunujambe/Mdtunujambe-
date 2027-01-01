@@ -19,7 +19,16 @@ img{max-width:100%;border-radius:8px}
 .batal{background:#666}
 #panel{display:none}
 h2,h3{color:#176b3a}
-</style>
+</style>@media print{
+ body *{visibility:hidden}
+ #hasilRekap,#hasilRekap *{visibility:visible}
+ #hasilRekap{
+  position:absolute;
+  left:0;
+  top:0;
+  width:100%;
+ }
+}
 </head>
 <body>
 <main>
