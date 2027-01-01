@@ -648,8 +648,21 @@ function tampilkanGuru(){
   hapus.textContent="Hapus Data Guru";
   hapus.onclick=()=>hapusGuru(g.id);
 
-  div.append(info,edit,hapus);
-  tempat.appendChild(div);
+  if(g.foto_url){
+ const foto=document.createElement("img");
+ foto.src=g.foto_url;
+ foto.alt="Foto "+g.nama_lengkap;
+ foto.style.width="100px";
+ foto.style.height="120px";
+ foto.style.objectFit="cover";
+ foto.style.borderRadius="8px";
+ foto.style.display="block";
+ foto.style.marginBottom="10px";
+ div.appendChild(foto);
+}
+
+div.append(info,edit,hapus);
+tempat.appendChild(div);
  });
 }
 
