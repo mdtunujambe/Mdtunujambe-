@@ -146,9 +146,9 @@ async function prosesQR(barcode){
 
   pesan("Memeriksa data siswa...");
 
-  const {data:siswa,error:siswaError}=await db
+const {data:siswa,error:siswaError}=await db
    .from("siswa")
-   .select("id,nis,nama_lengkap")
+   .select("id,nis,nama_lengkap,kelas,foto_url")
    .eq("id",idSiswa)
    .maybeSingle();
 
