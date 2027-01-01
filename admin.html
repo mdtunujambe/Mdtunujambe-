@@ -33,7 +33,19 @@ h2,h3{color:#176b3a}
 
  body *{
   visibility:hidden;
- }
+}
+
+body > main > *:not(#panel){
+ display:none !important;
+}
+
+#panel > *:not(#laporanRekap){
+ display:none !important;
+}
+
+#panel{
+ display:block !important;
+}
 
  #laporanRekap,
  #laporanRekap *{
