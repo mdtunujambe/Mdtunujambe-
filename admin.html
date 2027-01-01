@@ -709,7 +709,69 @@ async function hapusGuru(id){
 
  alert("Data guru berhasil dihapus.");
  await muatGuru();
-}
+}async function simpanGuru(){
+ const nama=document.getElementById("namaGuru").value.trim();
+ const p=document.getElementById("pesanGuru");
+ const file=document.getElementById("fotoGuru").files[0];
+
+ if(!nama){
+  p.textContent="Nama guru wajib diisi.";
+  return;
+ }
+
+ p.textContent="Menyimpan data guru...";
+
+ let fotoUrl=null;
+
+ if(file){
+  const namaFile=Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+
+  const {error:uploadError}=await db.storage
+   .from("foto-guru")
+   .upload(namaFile,file,{upsert:true});
+
+  if(uploadError){
+   p.textContent="Gagal upload foto: "+uploadError.message;
+   return;
+  }
+
+  const {data:urlData}=db.storage
+   .from("foto-guru")
+   .getPublicUrl(namaFile);
+
+  fotoUrl=urlData.publicUrl;
+ }
+
+ const isi={
+  nip:document.getElementById("nipGuru").value.trim()||null,
+  nama_lengkap:nama,
+  jenis_kelamin:document.getElementById("jkGuru").value||null,
+  no_hp:document.getElementById("hpGuru").value.trim()||null,
+  alamat:document.getElementById("alamatGuru").value.trim()||null,
+  jabatan:document.getElementById("jabatanGuru").value.trim()||null
+ };
+
+ if(fotoUrl){
+  isi.foto_url=fotoUrl;
+ }
+
+ let hasil;
+
+ if(guruEditId){
+  hasil=await db.from("guru").update(isi).eq("id",guruEditId);
+ }else{
+  hasil=await db.from("guru").insert(isi);
+ }
+
+ if(hasil.error){
+  p.textContent="Gagal menyimpan: "+hasil.error.message;
+  return;
+ }
+
+ p.textContent="Data guru berhasil disimpan.";
+ batalEditGuru();
+ await muatGuru();
+  }
 async function muatPilihanSiswa(){
  const pilih=document.getElementById("pilihSiswa");
  pilih.innerHTML='<option value="">Pilih nama siswa</option>';
