@@ -821,7 +821,8 @@ async function muatAbsensi(){
   div.appendChild(info);
   tempat.appendChild(div);
  });
-}async function muatRekapAbsensi(){
+}
+async function muatRekapAbsensi(){
  const mulai=document.getElementById("rekapMulai").value;
  const akhir=document.getElementById("rekapAkhir").value;
  const hasil=document.getElementById("hasilRekap");
@@ -848,69 +849,78 @@ async function muatAbsensi(){
   return;
  }
 
- 
-hasil.innerHTML="";
+ hasil.innerHTML="";
 
-if(!data || data.length===0){
- hasil.textContent="Belum ada absensi pada rentang tanggal tersebut.";
- return;
-}
+ if(!data || data.length===0){
+  hasil.textContent="Belum ada absensi pada rentang tanggal tersebut.";
+  return;
+ }
 
-const tabel=document.createElement("table");
-tabel.style.width="100%";
-tabel.style.borderCollapse="collapse";
-tabel.style.marginTop="15px";
+ const tabel=document.createElement("table");
+ tabel.style.width="100%";
+ tabel.style.borderCollapse="collapse";
+ tabel.style.marginTop="15px";
 
-const kepala=document.createElement("thead");
-kepala.innerHTML=`
-<tr>
- <th>No.</th>
- <th>Nama Siswa</th>
- <th>Hadir</th>
- <th>Izin</th>
- <th>Sakit</th>
- <th>Alpa</th>
-</tr>
-`;
+ const kepala=document.createElement("thead");
+ kepala.innerHTML=`
+ <tr>
+  <th>No.</th>
+  <th>Nama Siswa</th>
+  <th>Hadir</th>
+  <th>Izin</th>
+  <th>Sakit</th>
+  <th>Alpa</th>
+  <th>Persentase Kehadiran</th>
+ </tr>
+ `;
 
-tabel.appendChild(kepala);
+ tabel.appendChild(kepala);
 
-const badan=document.createElement("tbody");
-let nomor=1;
+ const badan=document.createElement("tbody");
+ let nomor=1;
 
-semuaSiswa.forEach(s=>{
- const catatan=data.filter(a=>String(a.siswa_id)===String(s.id));
+ semuaSiswa.forEach(s=>{
+  const catatan=data.filter(
+   a=>String(a.siswa_id)===String(s.id)
+  );
 
- if(catatan.length===0)return;
+  if(catatan.length===0)return;
 
- const hadir=catatan.filter(a=>a.status==="Hadir").length;
- const izin=catatan.filter(a=>a.status==="Izin").length;
- const sakit=catatan.filter(a=>a.status==="Sakit").length;
- const alpa=catatan.filter(a=>a.status==="Alpa").length;
+  const hadir=catatan.filter(a=>a.status==="Hadir").length;
+  const izin=catatan.filter(a=>a.status==="Izin").length;
+  const sakit=catatan.filter(a=>a.status==="Sakit").length;
+  const alpa=catatan.filter(a=>a.status==="Alpa").length;
 
- const baris=document.createElement("tr");
+  const total=catatan.length;
+  const persen=total>0
+   ? ((hadir/total)*100).toFixed(1)+"%"
+   : "0%";
 
- [
-  nomor++,
-  s.nama_lengkap,
-  hadir,
-  izin,
-  sakit,
-  alpa
- ].forEach(nilai=>{
-  const sel=document.createElement("td");
-  sel.textContent=nilai;
-  sel.style.border="1px solid #333";
-  sel.style.padding="8px";
-  baris.appendChild(sel);
+  const baris=document.createElement("tr");
+
+  [
+   nomor++,
+   s.nama_lengkap,
+   hadir,
+   izin,
+   sakit,
+   alpa,
+   persen
+  ].forEach(nilai=>{
+   const sel=document.createElement("td");
+   sel.textContent=nilai;
+   sel.style.border="1px solid #333";
+   sel.style.padding="8px";
+   baris.appendChild(sel);
+  });
+
+  badan.appendChild(baris);
  });
 
- badan.appendChild(baris);
-});
-
-tabel.appendChild(badan);
-hasil.appendChild(tabel);
+ tabel.appendChild(badan);
+ hasil.appendChild(tabel);
 }
+
 
 cekSesi();
 </script>
