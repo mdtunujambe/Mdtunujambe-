@@ -19,15 +19,53 @@ img{max-width:100%;border-radius:8px}
 .batal{background:#666}
 #panel{display:none}
 h2,h3{color:#176b3a}
+
 @media print{
- body *{visibility:hidden}
- #hasilRekap,#hasilRekap *{visibility:visible}
- #hasilRekap{
+ body *{
+  visibility:hidden;
+ }
+
+ #laporanRekap,
+ #laporanRekap *{
+  visibility:visible;
+ }
+
+ #laporanRekap{
   position:absolute;
   left:0;
   top:0;
   width:100%;
+  margin:0;
+  padding:20px;
+  box-sizing:border-box;
+  background:white;
+  box-shadow:none;
  }
+
+ #laporanRekap button,
+ #laporanRekap input,
+ #laporanRekap label{
+  display:none;
+ }
+
+ #laporanRekap table{
+  width:100%;
+  border-collapse:collapse;
+ }
+
+ #laporanRekap th,
+ #laporanRekap td{
+  border:1px solid black;
+  padding:8px;
+  text-align:center;
+ }
+
+ @page{
+  size:A4 portrait;
+  margin:15mm;
+ }
+}
+
  }</style>
 </head>
 <body>
