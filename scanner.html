@@ -215,17 +215,18 @@ const hasil=document.getElementById("hasil");
 hasil.innerHTML="";
 
 const judul=document.createElement("h3");
-judul.textContent="ABSENSI BERHASIL!";
+judul.textContent="ABSENSI BERHASIL!";judul.style.color="#16803c";
 hasil.appendChild(judul);
 
 if(siswa.foto_url){
  const foto=document.createElement("img");
  foto.src=siswa.foto_url;
  foto.alt="Foto "+siswa.nama_lengkap;
- foto.style.width="130px";
- foto.style.height="150px";
+ foto.style.width="180px";
+foto.style.height="200px";
  foto.style.objectFit="cover";
- foto.style.borderRadius="8px";
+ foto.style.borderRadius="8px";foto.style.border="3px solid #16803c";foto.style.padding="4px";
+foto.style.background="white";
  hasil.appendChild(foto);
 }
 
