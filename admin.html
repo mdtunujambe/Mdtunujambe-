@@ -914,12 +914,16 @@ kepala.innerHTML=`
    alpa,
    persen
   ].forEach(nilai=>{
-   const sel=document.createElement("td");
-   sel.textContent=nilai;
-   sel.style.border="1px solid #333";
-   sel.style.padding="8px";
-   baris.appendChild(sel);
-  });
+   
+const sel=document.createElement("td");
+sel.textContent=nilai;
+sel.style.border="1px solid #333";
+sel.style.padding="10px";
+sel.style.textAlign="center";
+sel.style.verticalAlign="middle";
+baris.appendChild(sel);
+});
+  
 
   badan.appendChild(baris);
  });
