@@ -960,7 +960,17 @@ hasil.appendChild(ringkasan);
 
 }
 
+function cetakRekap(){
+ const tanggal=document.getElementById("tanggalCetak");
 
+ tanggal.textContent=new Date().toLocaleDateString("id-ID",{
+  day:"numeric",
+  month:"long",
+  year:"numeric"
+ });
+
+ window.print();
+}
 cekSesi();
 </script>
 </body>
