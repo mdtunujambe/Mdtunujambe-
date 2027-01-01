@@ -47,50 +47,53 @@ body > main > *:not(#panel){
  display:block !important;
 }
 
- #laporanRekap,
- #laporanRekap *{
-  visibility:visible;
- }
-
- #laporanRekap{
-  position:absolute;
-  left:0;
-  top:0;
-  width:100%;
-  margin:0;
-  padding:10px;
-  box-sizing:border-box;
-  background:white;
-  box-shadow:none;
-  color:black;
-  font-size:12px;
- }
-
- #laporanRekap button,
- #laporanRekap input,
- #laporanRekap label{
-  display:none;
- }
-
- #laporanRekap table{
-  width:100%;
-  min-width:0;
-  border-collapse:collapse;
-  font-size:11px;
- }
-
- #laporanRekap th,
- #laporanRekap td{
-  border:1px solid black;
-  padding:6px 3px;
-  text-align:center;
- }
-
- #laporanRekap h3{
-  color:black;
- }
+#laporanRekap,
+#laporanRekap *{
+ visibility:visible;
 }
-</div>
+
+#laporanRekap{
+ position:absolute;
+ left:0;
+ top:0;
+ width:100%;
+ margin:0;
+ padding:10px;
+ box-sizing:border-box;
+ background:white;
+ color:black;
+ font-size:12px;
+}
+
+#laporanRekap button,
+#laporanRekap input,
+#laporanRekap label{
+ display:none;
+}
+
+#laporanRekap table{
+ width:100%;
+ min-width:0 !important;
+ border-collapse:collapse;
+ font-size:11px;
+}
+
+#laporanRekap th,
+#laporanRekap td{
+ border:1px solid black;
+ padding:6px 3px;
+ text-align:center;
+}
+
+#laporanRekap h3{
+ color:black;
+}
+}
+</style>
+</head>
+<body>
+<main>
+
 <h2 style="text-align:center;">Panel Admin MDTU NU Desa Jambe</h2>
 
 <section id="login">
@@ -118,8 +121,6 @@ body > main > *:not(#panel){
 <section>
 <h3>Data Siswa MDTU NU</h3>
 <p id="judulFormSiswa">Tambah Siswa Baru</p>
-<input id="nis" placeholder="NIS / Nomor Induk Siswa">
-<input id="namaSiswa" placeholder="Nama lengkap siswa">
 <input id="nis" placeholder="NIS / Nomor Induk Siswa">
 <input id="namaSiswa" placeholder="Nama lengkap siswa">
 
@@ -301,13 +302,7 @@ async function masuk(){
 async function bukaPanel(){
  document.getElementById("login").style.display="none";
  document.getElementById("panel").style.display="block";
- await muatProfil();
- await muatGaleri();
- await muatSiswa();
-}
-async function bukaPanel(){
- document.getElementById("login").style.display="none";
- document.getElementById("panel").style.display="block";
+
  await muatProfil();
  await muatGaleri();
  await muatSiswa();
