@@ -171,10 +171,30 @@ const {data:siswa,error:siswaError}=await db
   if(cekError) throw cekError;
 
   if(ada && ada.length>0){
-   pesan(
-    "SISWA SUDAH ABSEN HARI INI.\n\n"+
-    "Nama: "+siswa.nama_lengkap+
-    "\nNIS: "+(siswa.nis||"-")
+ const hasil=document.getElementById("hasil");
+ hasil.innerHTML="";
+
+ const judul=document.createElement("h3");
+ judul.textContent="SISWA SUDAH ABSEN HARI INI";
+ hasil.appendChild(judul);
+
+ if(siswa.foto_url){
+  const foto=document.createElement("img");
+  foto.src=siswa.foto_url;
+  foto.style.width="130px";
+  foto.style.height="150px";
+  foto.style.objectFit="cover";
+  hasil.appendChild(foto);
+ }
+
+ const info=document.createElement("p");
+ info.textContent=
+  "Nama: "+siswa.nama_lengkap+
+  "\nNIS: "+(siswa.nis||"-")+
+  "\nKelas: "+(siswa.kelas||"-");
+ hasil.appendChild(info);
+ return;
+  }
    );
    return;
   }
