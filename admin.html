@@ -122,19 +122,39 @@ style="width:120px;height:120px;object-fit:contain;">
 <h3>Daftar Absensi Siswa</h3>
 <div id="daftarAbsensi">Memuat absensi...</div>
 </section>
- <section>
-<h3>Rekap Absensi Siswa</h3>
 
-<label>Pilih Tanggal Awal</label>
-<input type="date" id="rekapMulai">
+<section id="laporanRekap">
+  <div style="text-align:center;">
+    <img src="logo.png" alt="Logo MDTU NU"
+    style="width:90px;height:90px;object-fit:contain;">
 
-<label>Pilih Tanggal Akhir</label>
-<input type="date" id="rekapAkhir">
+    <h3 style="margin:5px 0;">MADRASAH DINIYAH TAKMILIYAH ULA</h3>
+    <h3 style="margin:5px 0;">NAHDLATUL ULAMA DESA JAMBE</h3>
+    <p>Desa Jambe, Kec. Kertasemaya, Kab. Indramayu</p>
+    <hr>
+    <h3>LAPORAN REKAP ABSENSI SISWA</h3>
+  </div>
 
-<button onclick="muatRekapAbsensi()">Tampilkan Rekap</button>
+  <label>Pilih Tanggal Awal</label>
+  <input type="date" id="rekapMulai">
 
-<div id="hasilRekap">Belum ada rekap.</div><button onclick="window.print()">Cetak Rekap Absensi</button>
- </section>
+  <label>Pilih Tanggal Akhir</label>
+  <input type="date" id="rekapAkhir">
+
+  <button onclick="muatRekapAbsensi()">Tampilkan Rekap</button>
+
+  <div id="hasilRekap">Belum ada rekap.</div>
+
+  <button onclick="window.print()">Cetak Rekap Absensi</button>
+
+  <div style="margin-top:50px;text-align:right;">
+    <p>Jambe, ....................</p>
+    <p>Kepala Madrasah</p>
+    <br><br><br>
+    <p><b>(....................................)</b></p>
+  </div>
+</section>
+
 <section>
 <h3>Upload Foto Galeri</h3>
 <input id="judulFoto" placeholder="Judul foto">
