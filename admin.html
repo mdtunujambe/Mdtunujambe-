@@ -856,10 +856,15 @@ async function muatRekapAbsensi(){
   return;
  }
 
- const tabel=document.createElement("table");
- tabel.style.width="100%";
- tabel.style.borderCollapse="collapse";
- tabel.style.marginTop="15px";
+ 
+const tabel=document.createElement("table");
+tabel.style.width="100%";
+tabel.style.minWidth="650px";
+tabel.style.borderCollapse="collapse";
+tabel.style.marginTop="15px";
+tabel.style.fontSize="14px";
+hasil.style.overflowX="auto";
+
 
  const kepala=document.createElement("thead");
  kepala.innerHTML=`
