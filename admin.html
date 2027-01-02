@@ -709,7 +709,8 @@ async function hapusGuru(id){
 
  alert("Data guru berhasil dihapus.");
  await muatGuru();
-}async function simpanGuru(){
+}
+ async function simpanGuru(){
  const nama=document.getElementById("namaGuru").value.trim();
  const p=document.getElementById("pesanGuru");
  const file=document.getElementById("fotoGuru").files[0];
@@ -728,7 +729,13 @@ if(userError || !userData.user){
 }
  let fotoUrl=null;
 
- if(file){
+if(file){
+
+  if(!file.type.startsWith("image/")){
+   p.textContent="File harus berupa gambar.";
+   return;
+  }
+
   const namaFile=Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
 
   const {error:uploadError}=await db.storage
