@@ -592,7 +592,7 @@ async function hapusFoto(id){
   return;
  }
 
- const namaFile=foto.url_foto.split("/").pop();
+ const namaFile=decodeURIComponent(new URL(foto.url_foto).pathname.split("/").pop());
 
  const {error:storageError}=await db.storage
   .from("galeri-madrasah")
