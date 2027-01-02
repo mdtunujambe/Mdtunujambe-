@@ -577,18 +577,51 @@ async function muatGaleri(){
  });
 }
 
+
 async function hapusFoto(id){
- if(!confirm("Yakin ingin menghapus data foto ini?"))return;
- const {error}=await db.from("galeri_madrasah").delete().eq("id",id);
- if(error){alert("Gagal menghapus: "+error.message);return;}
- alert("Data foto berhasil dihapus.");
+ if(!confirm("Yakin ingin menghapus foto ini?"))return;
+
+ const {data:foto,error:cariError}=await db
+  .from("galeri_madrasah")
+  .select("url_foto")
+  .eq("id",id)
+  .single();
+
+ if(cariError){
+  alert("Gagal mencari foto: "+cariError.message);
+  return;
+ }
+
+ const namaFile=foto.url_foto.split("/").pop();
+
+ const {error:storageError}=await db.storage
+  .from("galeri-madrasah")
+  .remove([namaFile]);
+
+ if(storageError){
+  alert("Gagal menghapus file: "+storageError.message);
+  return;
+ }
+
+ const {error:dbError}=await db
+  .from("galeri_madrasah")
+  .delete()
+  .eq("id",id);
+
+ if(dbError){
+  alert("File terhapus, tetapi data gagal dihapus: "+dbError.message);
+  return;
+ }
+
+ alert("Foto dan data berhasil dihapus.");
  await muatGaleri();
 }
+
 
 async function keluar(){
  await db.auth.signOut();
  location.reload();
-}
+}i
 
 let semuaGuru = [];
 let guruEditId = null;
