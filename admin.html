@@ -736,7 +736,7 @@ if(userError || !userData.user){
    .upload(namaFile,file,{upsert:true});
 
   if(uploadError){
-   p.textContent="Gagal upload foto: "+uploadError.message;
+  p.textContent="Gagal upload foto: "+uploadError.message+" | UID login: "+userData.user.id;
    return;
   }
 
