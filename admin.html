@@ -720,7 +720,12 @@ async function hapusGuru(id){
  }
 
  p.textContent="Menyimpan data guru...";
+const {data:userData,error:userError}=await db.auth.getUser();
 
+if(userError || !userData.user){
+ p.textContent="Sesi login tidak ditemukan. Silakan login ulang.";
+ return;
+}
  let fotoUrl=null;
 
  if(file){
