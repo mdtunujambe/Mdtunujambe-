@@ -146,7 +146,54 @@ async function muatGaleri(){
     gallery.appendChild(item);
   });
 }
+async function muatGuru(){
+ const tempat=document.getElementById("daftarGuru");
+ const status=document.getElementById("statusGuru");
 
+ status.textContent="Memuat data guru...";
+
+ const {data,error}=await db
+  .from("guru")
+  .select("nip,nama_lengkap,jabatan,foto_url")
+  .order("nama_lengkap");
+
+ if(error){
+  status.textContent="Gagal memuat data guru.";
+  console.error("Gagal memuat guru:",error.message);
+  return;
+ }
+
+ tempat.innerHTML="";
+
+ if(!data || data.length===0){
+  status.textContent="Belum ada data guru.";
+  return;
+ }
+
+ status.textContent="";
+
+ data.forEach(g=>{
+  const item=document.createElement("div");
+  item.className="gallery-item";
+
+  if(g.foto_url){
+   const foto=document.createElement("img");
+   foto.src=g.foto_url;
+   foto.alt="Foto "+g.nama_lengkap;
+   foto.loading="lazy";
+   item.appendChild(foto);
+  }
+
+  const nama=document.createElement("h3");
+  nama.textContent=g.nama_lengkap;
+
+  const jabatan=document.createElement("p");
+  jabatan.textContent=g.jabatan || "Guru MDTU NU";
+
+  item.append(nama,jabatan);
+  tempat.appendChild(item);
+ });
+}
 muatProfil();
 muatGaleri();
 muatGuru();
